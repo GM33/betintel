@@ -246,10 +246,6 @@ def compute_k_edges():
 
         k_over_gated = False
         if edge_over and edge_over == best_edge:
-            # FIX (Jun 7 audit): was incorrectly passing row["player_id"] — a player ID
-            # never matches home_team_id so _fetch_team_win_prob always returned p_away.
-            # Now look up which team the pitcher belongs to via game_context, then pass
-            # the correct team_id so the home/away branch resolves properly.
             cur.execute("""
                 SELECT sp_team_id FROM game_context
                 WHERE game_id=%s AND (home_sp_player_id=%s OR away_sp_player_id=%s)
@@ -259,7 +255,6 @@ def compute_k_edges():
             if sp_row:
                 sp_team_id = sp_row[0]
             else:
-                # Fallback: if we can't resolve the SP's team, use home_team_id
                 sp_team_id = row["home_team_id"]
                 log.warning(
                     f"K_PROP_WIN_PROB: could not resolve sp_team_id for "
@@ -309,13 +304,12 @@ def compute_k_edges():
 
 def compute_run_edges():
     """
-    Run scoring now uses Negative Binomial instead of Poisson.
+    Run scoring uses Negative Binomial instead of Poisson.
     NB(n=NB_DISPERSION, p=n/(n+mu)) captures the overdispersion in real
     MLB run distributions — blowout games are priced correctly.
 
-    FIX (Jun 7 audit): removed dead gamma=1.86 parameter (park factor leftover,
-    never referenced in body). Use NB_DISPERSION module constant instead of
-    hardcoded local max_r=20.
+    RNG is seeded from OS entropy on each call (no fixed seed) so each
+    daily run produces genuine stochastic variance across simulations.
     """
     conn = get_db()
     cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
@@ -347,7 +341,6 @@ def compute_run_edges():
     """)
     rows = cur.fetchall()
     update_cur = conn.cursor()
-    # FIX (Jun 7 audit): use module constant NB_DISPERSION — not hardcoded 20
     max_r = NB_DISPERSION
 
     for row in rows:
@@ -429,8 +422,9 @@ def compute_run_edges():
         n_h, p_h = _nb_params(mu_h, max_r)
         n_a, p_a = _nb_params(mu_a, max_r)
 
-        # Win probabilities via Monte Carlo NB samples
-        rng = np.random.default_rng(seed=42)
+        # Win probabilities via Monte Carlo NB samples.
+        # RNG seeded from OS entropy — no fixed seed, genuine stochastic variance.
+        rng = np.random.default_rng()
         sims = 50_000
         runs_h = nbinom.rvs(n_h, p_h, size=sims, random_state=rng)
         runs_a = nbinom.rvs(n_a, p_a, size=sims, random_state=rng)
