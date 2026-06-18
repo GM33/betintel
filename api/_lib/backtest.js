@@ -3,7 +3,7 @@
 //
 // Ingests historical records of the form:
 //   { matchId, market, side, line, bookOdds, modelFairProb, noVigProb,
-//     closeOdds, outcome: 'win'|'loss', confidence: 'HIGH'|'MEDIUM'|'LOW' }
+//     closeOdds, outcome: 'win'|'loss', confidence: 'HIGH'|'MED'|'LOW' }
 //
 // Produces:
 //   - Hit rate by confidence tier
@@ -57,13 +57,16 @@ function brierScore(picks) {
 
 /**
  * Hit rate analysis by confidence tier.
- * Returns { HIGH: { bets, hits, hitRate }, MEDIUM: {...}, LOW: {...}, ALL: {...} }
+ * Returns { HIGH: { bets, hits, hitRate }, MED: {...}, LOW: {...}, ALL: {...} }
+ *
+ * Tier keys match the output of confidenceTier() in mlb-model.js,
+ * nba-model.js, and wnba-model.js: 'HIGH' | 'MED' | 'LOW'.
  *
  * @param {Array} picks
  * @returns {object}
  */
 function hitRateByTier(picks) {
-  const tiers = { HIGH: [], MEDIUM: [], LOW: [], ALL: picks };
+  const tiers = { HIGH: [], MED: [], LOW: [], ALL: picks };
   picks.forEach(p => { if (tiers[p.confidence]) tiers[p.confidence].push(p); });
 
   const summarize = (arr) => {
@@ -80,10 +83,10 @@ function hitRateByTier(picks) {
   };
 
   return {
-    HIGH:   summarize(tiers.HIGH),
-    MEDIUM: summarize(tiers.MEDIUM),
-    LOW:    summarize(tiers.LOW),
-    ALL:    summarize(tiers.ALL),
+    HIGH: summarize(tiers.HIGH),
+    MED:  summarize(tiers.MED),
+    LOW:  summarize(tiers.LOW),
+    ALL:  summarize(tiers.ALL),
   };
 }
 
@@ -172,7 +175,7 @@ function buildInterpretation(picks) {
 
   lines.push(`CLV: ${clv.avgCLV}pt avg (${clv.pctPositive}% positive) — ${clv.interpretation}`);
   if (tiers.HIGH.bets > 0) lines.push(`HIGH confidence: ${tiers.HIGH.hits}/${tiers.HIGH.bets} (${(tiers.HIGH.hitRate*100).toFixed(1)}% actual vs ${(tiers.HIGH.expectedHitRate*100).toFixed(1)}% expected, delta ${tiers.HIGH.calibrationDelta > 0 ? '+':''}${(tiers.HIGH.calibrationDelta*100).toFixed(1)}%)`);
-  if (tiers.MEDIUM.bets > 0) lines.push(`MEDIUM confidence: ${tiers.MEDIUM.hits}/${tiers.MEDIUM.bets} (${(tiers.MEDIUM.hitRate*100).toFixed(1)}% actual vs ${(tiers.MEDIUM.expectedHitRate*100).toFixed(1)}% expected)`);
+  if (tiers.MED.bets > 0) lines.push(`MED confidence: ${tiers.MED.hits}/${tiers.MED.bets} (${(tiers.MED.hitRate*100).toFixed(1)}% actual vs ${(tiers.MED.expectedHitRate*100).toFixed(1)}% expected)`);
 
   if (clv.avgCLV < 0) lines.push('ACTION: Model is pricing against the market. Revisit serve/return weights and surface factors before live use.');
   else if (tiers.HIGH.calibrationDelta < -0.05) lines.push('ACTION: HIGH confidence picks are underperforming expected hit rate by 5%+. Recalibrate confidence tier thresholds.');
