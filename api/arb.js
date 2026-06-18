@@ -1,4 +1,5 @@
 const { fetchOdds, isAllowedSport } = require('./_lib/odds');
+const { createClient } = require('@supabase/supabase-js');
 
 // Calculate implied probability from American odds
 function impliedProb(americanOdds) {
@@ -62,14 +63,51 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Tier gate: require pro header from frontend session (server enforced)
-  const tier = req.headers['x-betintel-tier'] || 'free';
-  if (tier === 'free') {
+  // ── Tier gate: server-side Supabase JWT verification ──────────────────────
+  // The source of truth for tier is profiles.tier, written exclusively by
+  // webhook.js after Stripe confirms payment. We never trust client headers.
+  const authHeader = req.headers['authorization'] || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+
+  if (!token) {
+    return res.status(401).json({
+      error: 'Authentication required',
+      detail: 'Include a valid Supabase session token as Bearer in the Authorization header.',
+    });
+  }
+
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+
+  // Verify JWT and resolve user
+  const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !user) {
+    return res.status(401).json({ error: 'Invalid or expired session token' });
+  }
+
+  // Look up verified tier from DB — set by Stripe webhook, never by client
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('tier')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError || !profile) {
+    return res.status(403).json({
+      error: 'Could not verify subscription tier',
+      upgrade_url: 'https://www.betintel.bet/?upgrade=true',
+    });
+  }
+
+  if (profile.tier === 'free' || !profile.tier) {
     return res.status(403).json({
       error: 'Pro subscription required',
       upgrade_url: 'https://www.betintel.bet/?upgrade=true',
     });
   }
+  // ─────────────────────────────────────────────────────────────────────────
 
   const sport = String(req.query.sport || 'baseball_mlb');
   if (!isAllowedSport(sport)) {
