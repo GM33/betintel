@@ -92,7 +92,7 @@ def _fetch_bp_fatigue(cur, team_id, date_str):
 
 def _fetch_momentum_delta(cur, team_id, date_str):
     cur.execute("""
-        SELECT AVG(run_diff_last5) FROM team_momentum
+        SELECT run_diff_last5 FROM team_momentum
         WHERE team_id=%s AND date<=%s
         ORDER BY date DESC LIMIT 1
     """, (team_id, date_str))
@@ -101,7 +101,7 @@ def _fetch_momentum_delta(cur, team_id, date_str):
 
 def _fetch_road_momentum(cur, team_id, date_str):
     cur.execute("""
-        SELECT AVG(road_run_diff_last5) FROM team_momentum
+        SELECT road_run_diff_last5 FROM team_momentum
         WHERE team_id=%s AND date<=%s
         ORDER BY date DESC LIMIT 1
     """, (team_id, date_str))
@@ -226,6 +226,7 @@ def compute_k_edges():
     """)
     rows = cur.fetchall()
     update_cur = conn.cursor()
+    lookup = conn.cursor()  # helpers index rows by position
 
     for row in rows:
         lam  = row["model_mean"]
@@ -246,14 +247,15 @@ def compute_k_edges():
 
         k_over_gated = False
         if edge_over and edge_over == best_edge:
-            cur.execute("""
-                SELECT sp_team_id FROM game_context
-                WHERE game_id=%s AND (home_sp_player_id=%s OR away_sp_player_id=%s)
-                LIMIT 1
-            """, (row["game_id"], row["player_id"], row["player_id"]))
-            sp_row = cur.fetchone()
-            if sp_row:
-                sp_team_id = sp_row[0]
+            lookup.execute("""
+                SELECT home_sp_id, away_sp_id FROM game_context
+                WHERE game_id=%s
+            """, (row["game_id"],))
+            home_sp, away_sp = lookup.fetchone() or (None, None)
+            if row["player_id"] is not None and row["player_id"] == home_sp:
+                sp_team_id = row["home_team_id"]
+            elif row["player_id"] is not None and row["player_id"] == away_sp:
+                sp_team_id = row["away_team_id"]
             else:
                 sp_team_id = row["home_team_id"]
                 log.warning(
@@ -261,7 +263,7 @@ def compute_k_edges():
                     f"player_id={row['player_id']} game_id={row['game_id']} — using home"
                 )
 
-            team_win_prob = _fetch_team_win_prob(cur, row["game_id"], sp_team_id)
+            team_win_prob = _fetch_team_win_prob(lookup, row["game_id"], sp_team_id)
             if team_win_prob is not None and team_win_prob < K_PROP_WIN_PROB_GATE:
                 k_over_gated = True
                 log.warning(
@@ -341,6 +343,7 @@ def compute_run_edges():
     """)
     rows = cur.fetchall()
     update_cur = conn.cursor()
+    lookup = conn.cursor()  # helpers index rows by position
     max_r = NB_DISPERSION
 
     for row in rows:
@@ -360,7 +363,7 @@ def compute_run_edges():
 
         # ── UNDECIDED SP GATE ─────────────────────────────────────────────────
         if UNDECIDED_SP_GATE:
-            home_confirmed, away_confirmed = _fetch_sp_confirmed(cur, row["game_id"])
+            home_confirmed, away_confirmed = _fetch_sp_confirmed(lookup, row["game_id"])
             if not home_confirmed or not away_confirmed:
                 update_cur.execute("""
                     UPDATE model_predictions SET card_decision='SP_UNCONFIRMED'
@@ -373,7 +376,7 @@ def compute_run_edges():
                 continue
 
         # ── WEATHER GATE ──────────────────────────────────────────────────────
-        home_code = _fetch_home_team_code(cur, row["home_team_id"])
+        home_code = _fetch_home_team_code(lookup, row["home_team_id"])
         wx_mult, rain_gate, wx_meta = get_weather_adjustment(home_code or "")
         if rain_gate:
             update_cur.execute("""
@@ -388,16 +391,16 @@ def compute_run_edges():
         mu_a = mu_a * wx_mult
 
         # ── LOB VARIANCE PENALTY ──────────────────────────────────────────────
-        lob_h = _fetch_lob_pct(cur, row["home_team_id"], today)
-        lob_a = _fetch_lob_pct(cur, row["away_team_id"], today)
+        lob_h = _fetch_lob_pct(lookup, row["home_team_id"], today)
+        lob_a = _fetch_lob_pct(lookup, row["away_team_id"], today)
         if lob_h and lob_h >= LOB_VARIANCE_THRESHOLD:
             mu_h = mu_h * (1 - LOB_VARIANCE_MU_PENALTY)
         if lob_a and lob_a >= LOB_VARIANCE_THRESHOLD:
             mu_a = mu_a * (1 - LOB_VARIANCE_MU_PENALTY)
 
         # ── BULLPEN FATIGUE ───────────────────────────────────────────────────
-        bp_h = _fetch_bp_fatigue(cur, row["home_team_id"], today)
-        bp_a = _fetch_bp_fatigue(cur, row["away_team_id"], today)
+        bp_h = _fetch_bp_fatigue(lookup, row["home_team_id"], today)
+        bp_a = _fetch_bp_fatigue(lookup, row["away_team_id"], today)
         if bp_h >= BP_CRITICAL_IP:
             mu_h = mu_h * BP_CRITICAL_MULT
         elif bp_h >= BP_ELEVATED_IP:
@@ -408,8 +411,8 @@ def compute_run_edges():
             mu_a = mu_a * BP_ELEVATED_MULT
 
         # ── ROAD BLOWOUT DEFENSE ──────────────────────────────────────────────
-        road_mom = _fetch_road_momentum(cur, row["away_team_id"], today)
-        home_mom = _fetch_momentum_delta(cur, row["home_team_id"], today)
+        road_mom = _fetch_road_momentum(lookup, row["away_team_id"], today)
+        home_mom = _fetch_momentum_delta(lookup, row["home_team_id"], today)
         road_blowout_risk = (road_mom - home_mom) >= ROAD_BLOWOUT_THRESHOLD
         if road_blowout_risk:
             mu_a = mu_a * (1 + ROAD_BLOWOUT_BOOST)
@@ -448,13 +451,26 @@ def compute_run_edges():
         edge_home = round(p_home_win - imp_home, 4) if imp_home else None
         edge_away = round(p_away_win - imp_away, 4) if imp_away else None
 
+        # ── TOTAL EDGE CALCULATION ────────────────────────────────────────────
+        imp_over  = implied_prob_american(row["total_over_odds"])
+        imp_under = implied_prob_american(row["total_under_odds"])
+        edge_over  = round(p_over - imp_over, 4) if imp_over and p_over is not None else None
+        edge_under = round(p_under - imp_under, 4) if imp_under and p_under is not None else None
+
+        # ── HIGH_VARIANCE flag: model total close to the market line ──────────
+        high_variance = (
+            total_line is not None and
+            abs(mu_h + mu_a - float(total_line)) <= HIGH_VARIANCE_BAND
+        )
+
         # ── CONFIDENCE FLOOR ─────────────────────────────────────────────────
         best_conf = max(p_home_win, p_away_win)
         if best_conf < CONFIDENCE_FLOOR:
             decision = "LEAN"
         else:
             best_edge = max(
-                [e for e in [edge_home, edge_away] if e is not None],
+                [e for e in [edge_home, edge_away, edge_over, edge_under]
+                 if e is not None],
                 default=None
             )
             decision = "CANDIDATE" if best_edge and best_edge >= CANDIDATE_EDGE_FLOOR else "NO BET"
@@ -469,19 +485,8 @@ def compute_run_edges():
                     f"fav_odds={fav_odds} < {FAVORITE_CLIFF_ODDS}"
                 )
 
-        # ── HIGH_VARIANCE SUPPRESSOR ─────────────────────────────────────────
-        if decision == "CANDIDATE":
-            variance_score = abs(p_home_win - 0.5) * 2  # 0=coin flip, 1=certainty
-            if variance_score < HIGH_VARIANCE_BAND:
-                secondary = _has_secondary_signal(cur, row["game_id"], "home" if p_home_win > p_away_win else "away")
-                if not secondary:
-                    decision = "LEAN"
-                    log.info(
-                        f"HIGH_VARIANCE_SUPPRESSED: game_id={row['game_id']} "
-                        f"variance_score={variance_score:.3f} no secondary signal"
-                    )
-
         # ── VALUE_DOG CHECK ──────────────────────────────────────────────────
+        value_dog = False
         if decision in ("LEAN", "NO BET"):
             dog_odds = row["away_odds"]
             if dog_odds and dog_odds >= VALUE_DOG_MIN_ODDS:
@@ -496,6 +501,7 @@ def compute_run_edges():
                     p_away_win = min(p_away_win + VALUE_DOG_BOOST, 0.99)
                     edge_away = round(p_away_win - imp_away, 4) if imp_away else edge_away
                     decision = "CANDIDATE"
+                    value_dog = True
                     log.info(
                         f"VALUE_DOG_UPGRADE: game_id={row['game_id']} "
                         f"away_odds={dog_odds} home_rd={home_rd} away_wrc={away_wrc_rank}"
@@ -504,26 +510,40 @@ def compute_run_edges():
         # ── STAKING ───────────────────────────────────────────────────────────
         staking = None
         if decision == "CANDIDATE":
-            if edge_home and (edge_away is None or edge_home >= edge_away):
+            ml_best = max((e for e in (edge_home, edge_away) if e is not None), default=None)
+            total_best = max((e for e in (edge_over, edge_under) if e is not None), default=None)
+            if not value_dog and total_best is not None and (ml_best is None or total_best > ml_best):
+                if edge_over == total_best:
+                    staking = kelly_stake(p_over, row["total_over_odds"])
+                else:
+                    staking = kelly_stake(p_under, row["total_under_odds"])
+            elif edge_home and (edge_away is None or edge_home >= edge_away):
                 staking = kelly_stake(p_home_win, row["home_odds"])
             else:
                 staking = kelly_stake(p_away_win, row["away_odds"])
+            if high_variance:
+                staking = 0.005
+                log.info(f"HIGH_VARIANCE: game_id={row['game_id']} stake capped")
         elif decision == "LEAN":
             staking = 0.005
 
         update_cur.execute("""
             UPDATE model_predictions SET
                 p_home=%s, p_away=%s,
-                edge_home=%s, edge_away=%s,
+                edge_home=%s, edge_away=%s, edge_over=%s, edge_under=%s,
                 p_over=%s, p_under=%s,
-                card_decision=%s, staking_pct=%s,
-                weather_mult=%s
+                line=%s, over_odds=%s, under_odds=%s,
+                home_odds=%s, away_odds=%s,
+                card_decision=%s, staking_pct=%s, high_variance=%s,
+                weather_multiplier=%s
             WHERE id=%s
         """, (
             p_home_win, p_away_win,
-            edge_home, edge_away,
+            edge_home, edge_away, edge_over, edge_under,
             p_over, p_under,
-            decision, staking,
+            total_line, row["total_over_odds"], row["total_under_odds"],
+            row["home_odds"], row["away_odds"],
+            decision, staking, high_variance,
             wx_mult,
             row["id"]
         ))
