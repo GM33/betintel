@@ -55,7 +55,7 @@ RULE 2 — Road Dog Value Badge:
 RULE 3 — Park Factor Total Adjustment:
 - If park_adj_total is provided:
   * Compute divergence = abs(park_adj_total - open_total).
-  * If divergence >= 0.5: flag the aligned market side (over if park_adj_total < open_total for suppressor parks, under if park_adj_total > open_total for hitter parks).
+  * If divergence >= 0.5: flag the aligned market side (under if park_adj_total < open_total for suppressor parks, over if park_adj_total > open_total for hitter parks).
   * Add "PARK_CLV" to flag_tags and note in key_driver: "Park-adjusted total: X.X vs open X.X (divergence X.X runs)."
   * T-Mobile (venue Seattle), Oakland Coliseum: treat as suppressor (favor Under when divergence >= 0.5).
   * Coors Field, Great American, Minute Maid: treat as amplifier (favor Over when divergence >= 0.5).
@@ -112,7 +112,7 @@ def run_analyst_agent_for_today():
                -- run feature extras
                grdh.team_slg_variance AS home_slg_variance,
                grda.team_slg_variance AS away_slg_variance,
-               grdh.team_slg_last_10 - grda.team_slg_last_10 AS away_slg_delta,
+               grda.team_slg_last_10 - grdh.team_slg_last_10 AS away_slg_delta,
                grdh.park_adj_total AS park_adj_total
         FROM model_predictions mp
         JOIN game_context gc ON mp.game_id = gc.game_id
