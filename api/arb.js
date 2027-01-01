@@ -128,7 +128,7 @@ module.exports = async function handler(req, res) {
 
     const opportunities = findArbs(result.data);
 
-    res.setHeader('Cache-Control', 's-maxage=20, stale-while-revalidate=30');
+    res.setHeader('Cache-Control', 'private, no-store');
     return res.status(200).json({
       sport,
       count: opportunities.length,

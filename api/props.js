@@ -1,15 +1,50 @@
 // api/props.js — Vercel serverless proxy to Railway props endpoint
-import fetch from 'node-fetch';
+const { createClient } = require('@supabase/supabase-js');
 
 const RAILWAY_URL = process.env.RAILWAY_BACKEND_URL || 'https://betintel-production-a550.up.railway.app';
-const TIER_MAP = { free: 0, pro: 1, elite: 2 };
 
-export default async function handler(req, res) {
+// Free tier sees top 3, pro sees top 10, elite sees all
+const LIMITS = { free: 3, pro: 10, elite: Infinity };
+
+// Same source of truth as api/arb.js: profiles.tier for a verified Supabase JWT.
+// Anything that cannot be verified gets the free tier.
+async function verifiedTier(authHeader) {
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  if (!token) return 'free';
+
+  try {
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) return 'free';
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('tier')
+      .eq('id', user.id)
+      .single();
+    if (profileError || !profile) return 'free';
+
+    return Object.hasOwn(LIMITS, profile.tier) ? profile.tier : 'free';
+  } catch (err) {
+    console.error('[props] tier lookup failed:', err.message);
+    return 'free';
+  }
+}
+
+module.exports = async function handler(req, res) {
+  const authHeader = req.headers['authorization'] || '';
+
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
+  res.setHeader('Vary', 'Authorization');
+  res.setHeader('Cache-Control', authHeader
+    ? 'private, no-store'
+    : 'public, s-maxage=300, stale-while-revalidate=60');
 
-  const { sport = 'mlb', market = 'strikeouts', tier } = req.query;
-  const userTier = tier || 'free';
+  const { sport = 'mlb', market = 'strikeouts' } = req.query;
+  const userTier = await verifiedTier(authHeader);
 
   try {
     const upstream = await fetch(
@@ -24,9 +59,7 @@ export default async function handler(req, res) {
     const data = await upstream.json();
     const props = Array.isArray(data.props) ? data.props : [];
 
-    // Gate: free tier sees top 3, pro sees top 10, elite sees all
-    const limits = { free: 3, pro: 10, elite: Infinity };
-    const limit = limits[userTier] ?? 3;
+    const limit = LIMITS[userTier];
     const visible = props.slice(0, limit);
     const locked = props.length > limit;
 

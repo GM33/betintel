@@ -562,6 +562,15 @@ let currentView    = 'dashboard';
 let backendOnline  = false;
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────
+// supabase-js v2 keeps a signed-in session in localStorage as sb-<project-ref>-auth-token.
+// The server verifies the token; with no session no header is sent (free tier).
+function authHeaders() {
+  try {
+    const key = Object.keys(localStorage).find(k => /^sb-.+-auth-token$/.test(k));
+    const token = key && JSON.parse(localStorage.getItem(key)).access_token;
+    return token ? { Authorization: 'Bearer ' + token } : {};
+  } catch (e) { return {}; }
+}
 function fmtAmerican(price) {
   if (price == null) return '—';
   const n = typeof price === 'string' ? parseFloat(price) : price;
@@ -756,7 +765,7 @@ async function fetchArb(sport) {
       sportsToFetch.map(s =>
         fetch('/api/arb?sport=' + s, {
           signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS),
-          headers: { 'x-betintel-tier': 'pro' },
+          headers: authHeaders(),
         })
           .then(r => r.ok ? r.json() : null)
           .then(data => {

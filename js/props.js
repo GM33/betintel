@@ -6,10 +6,6 @@
   const CONF_COLORS = { Strong: '#22c55e', Value: '#facc15', Marginal: '#f97316', 'No Edge': '#6b7280' };
   const CONF_BORDER = { Strong: '#16a34a', Value: '#ca8a04', Marginal: '#ea580c', 'No Edge': '#4b5563' };
 
-  function getUserTier() {
-    try { return JSON.parse(localStorage.getItem('bi_user') || '{}').tier || 'free'; } catch { return 'free'; }
-  }
-
   function renderUpgradeModal() {
     const existing = document.getElementById('bi-upgrade-modal');
     if (existing) { existing.style.display = 'flex'; return; }
@@ -70,11 +66,10 @@
   }
 
   async function loadProps(container, sport, market) {
-    const tier = getUserTier();
     container.innerHTML = `<div style="color:#6b7280;font-size:0.85rem;padding:16px;">Loading props…</div>`;
 
     try {
-      const res = await fetch(`/api/props?sport=${sport}&market=${market}&tier=${tier}`);
+      const res = await fetch(`/api/props?sport=${sport}&market=${market}`, { headers: authHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
