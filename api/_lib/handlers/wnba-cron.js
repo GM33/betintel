@@ -5,11 +5,11 @@
 //
 //   1. Morning snapshot (10:00 AM ET / 14:00 UTC) — logs today's predictions
 //      schedule = "0 14 * * *"
-//      command  = "node -e \"require('./api/wnba-cron.js').snapshot()\""
+//      command  = "node -e \"require('./api/_lib/handlers/wnba-cron.js').snapshot()\""
 //
 //   2. Nightly resolve (05:00 AM ET / 09:00 UTC) — grades yesterday
 //      schedule = "0 9 * * *"
-//      command  = "node -e \"require('./api/wnba-cron.js').resolve()\""
+//      command  = "node -e \"require('./api/_lib/handlers/wnba-cron.js').resolve()\""
 //
 // WNBA games typically tip between 7 PM – 10 PM ET, so morning snapshot
 // at 10 AM ET captures pre-game lines before books sharpen.

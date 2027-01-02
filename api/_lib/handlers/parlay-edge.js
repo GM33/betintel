@@ -40,11 +40,11 @@ const {
   buildTeamCorrelationMatrix,
   computeUsageDisplacement,
   pearsonR,
-} = require('./_lib/correlation-engine');
+} = require('../correlation-engine');
 
 // ── Redis + in-mem cache for matrix mode ───────────────────────────────
 let redis = null;
-try { redis = require('./_lib/redis-client'); } catch {}
+try { redis = require('../redis-client'); } catch {}
 
 const MATRIX_CACHE_KEY = 'betintel:parlay:matrix';
 const MATRIX_TTL_S     = 600;   // 10 min Redis TTL

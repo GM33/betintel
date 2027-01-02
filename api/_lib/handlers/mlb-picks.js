@@ -4,9 +4,9 @@
 
 'use strict';
 
-const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('./_lib/odds');
-const { evaluateAll }    = require('./_lib/mlb-model');
-const { logPrediction, getOpenClose } = require('./_lib/mlb-logger');
+const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('../odds');
+const { evaluateAll }    = require('../mlb-model');
+const { logPrediction, getOpenClose } = require('../mlb-logger');
 
 const DEFAULT_MARKETS = 'h2h,spreads,totals,batter_home_runs,batter_hits,batter_rbis,pitcher_strikeouts,pitcher_outs';
 const SPORT           = 'baseball_mlb';

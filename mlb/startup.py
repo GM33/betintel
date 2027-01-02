@@ -52,14 +52,14 @@ def run_startup_pipeline():
         log.info("startup: step 0 — migrations ✅")
     except Exception as e:
         log.critical(f"startup: step 0 — migrations FAILED: {e}")
-        return
+        return False
 
     # ── Steps 1–16: Soft ──────────────────────────────────────────────────
-    from mlb.ingestion.schedule            import fetch_schedule_for_today
-    from mlb.ingestion.lineups             import fetch_lineups_for_today
+    from mlb.ingestion.schedule            import fetch_schedule
+    from mlb.ingestion.lineups             import fetch_lineups
     from mlb.ingestion.pitcher_stats       import fetch_pitcher_stats
     from mlb.ingestion.odds                import fetch_odds
-    from mlb.ingestion.bullpen             import fetch_bullpen_stats
+    from mlb.ingestion.bullpen             import fetch_bullpen_usage
     from mlb.ingestion.weather             import fetch_weather_for_today
     from mlb.ingestion.results             import fetch_results_for_today
     from mlb.features.build_k_features          import build_k_features_for_date
@@ -72,17 +72,21 @@ def run_startup_pipeline():
     from mlb.models.predict_k             import predict_k_for_today
     from mlb.models.predict_hits          import predict_hits_for_today
     from mlb.models.predict_tb            import predict_tb_for_today
-    from mlb.models.predict_runs          import predict_runs_for_today
+    try:
+        from mlb.models.predict_runs      import predict_runs_for_today
+    except ImportError as e:
+        predict_runs_for_today = None
+        log.error(f"startup: 11  — predict runs unavailable, skipping: {e}")
     from mlb.models.compute_edges         import compute_k_edges, compute_run_edges
     from mlb.models.compute_batter_edges  import compute_hits_edges, compute_tb_edges
     from mlb.analyst.analyst_agent        import run_analyst_agent_for_today
     from mlb.calibration.run_calibration  import run_calibration
 
-    soft_step("1   — schedule",             fetch_schedule_for_today)
-    soft_step("2   — lineups",              fetch_lineups_for_today)
+    soft_step("1   — schedule",             fetch_schedule)
+    soft_step("2   — lineups",              fetch_lineups)
     soft_step("2.5 — pitcher stats",        fetch_pitcher_stats)
     soft_step("3   — odds",                 fetch_odds)
-    soft_step("4   — bullpen",              fetch_bullpen_stats)
+    soft_step("4   — bullpen",              fetch_bullpen_usage)
     soft_step("5   — weather",              fetch_weather_for_today)
     soft_step("6   — k features",           build_k_features_for_date, today)
     soft_step("6.5 — batter prop features", build_batter_prop_features_for_date, today)
@@ -94,7 +98,8 @@ def run_startup_pipeline():
     soft_step("10  — predict k",            predict_k_for_today)
     soft_step("10.5— predict hits",         predict_hits_for_today)
     soft_step("10.6— predict tb",           predict_tb_for_today)
-    soft_step("11  — predict runs",         predict_runs_for_today)
+    if predict_runs_for_today:
+        soft_step("11  — predict runs",     predict_runs_for_today)
     soft_step("12  — k edges",              compute_k_edges)
     soft_step("12.5— hits edges",           compute_hits_edges)
     soft_step("12.6— tb edges",             compute_tb_edges)
@@ -104,3 +109,9 @@ def run_startup_pipeline():
     soft_step("16  — calibration",          run_calibration)
 
     log.info(f"startup: pipeline complete for {today}")
+    return True
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    raise SystemExit(0 if run_startup_pipeline() else 1)

@@ -19,7 +19,7 @@ const https = require('https');
 
 // ── Redis (optional) ──────────────────────────────────────────────────────
 let redis = null;
-try { redis = require('./_lib/redis-client'); } catch {}
+try { redis = require('../redis-client'); } catch {}
 
 // ── In-memory fallback cache (when Redis is down) ─────────────────────────
 const MEM_CACHE     = new Map();

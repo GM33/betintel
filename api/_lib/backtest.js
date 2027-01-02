@@ -67,7 +67,10 @@ function brierScore(picks) {
  */
 function hitRateByTier(picks) {
   const tiers = { HIGH: [], MED: [], LOW: [], ALL: picks };
-  picks.forEach(p => { if (tiers[p.confidence]) tiers[p.confidence].push(p); });
+  picks.forEach(p => {
+    const key = p.confidence === 'MEDIUM' ? 'MED' : p.confidence; // tennis-picks.js says MEDIUM
+    if (tiers[key]) tiers[key].push(p);
+  });
 
   const summarize = (arr) => {
     if (!arr.length) return { bets: 0, hits: 0, hitRate: null, expectedHitRate: null };

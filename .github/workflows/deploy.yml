@@ -19,10 +19,11 @@ jobs:
             mlb:
               - 'mlb/**'
             frontend:
-              - 'src/**'
-              - 'public/**'
+              - 'index.html'
+              - 'api/**'
+              - 'js/**'
+              - 'vercel.json'
               - 'package.json'
-              - 'next.config.*'
   deploy-railway:
     needs: detect-changes
     if: needs.detect-changes.outputs.mlb == 'true'

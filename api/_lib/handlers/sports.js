@@ -1,4 +1,4 @@
-const { fetchOdds } = require('./_lib/odds');
+const { fetchOdds } = require('../odds');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {

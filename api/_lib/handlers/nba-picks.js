@@ -15,9 +15,9 @@
 
 'use strict';
 
-const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('./_lib/odds');
-const { evaluateAll }    = require('./_lib/nba-model');
-const { logPrediction, getOpenClose } = require('./_lib/nba-logger');
+const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('../odds');
+const { evaluateAll }    = require('../nba-model');
+const { logPrediction, getOpenClose } = require('../nba-logger');
 
 const DEFAULT_MARKETS = 'h2h,spreads,totals,player_points,player_rebounds,player_assists';
 const SPORT           = 'basketball_nba';

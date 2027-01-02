@@ -16,7 +16,7 @@
 
 'use strict';
 
-const { fetchPredictions, fetchPendingPredictionIds } = require('./_lib/nba-logger');
+const { fetchPredictions, fetchPendingPredictionIds } = require('../nba-logger');
 
 let _redis = null;
 async function getRedis() {
