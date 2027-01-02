@@ -468,7 +468,7 @@
   <main id="page-body" tabindex="-1">
     <div class="kpi-strip feed-only" id="kpi-strip">
       <div class="kpi-card"><div class="kpi-label">Today's Games</div><div class="kpi-value" id="kpi-games">—</div><div class="kpi-sub" id="kpi-games-d"></div></div>
-      <div class="kpi-card"><div class="kpi-label">Top Picks Today</div><div class="kpi-value" id="kpi-picks">—</div><div class="kpi-sub">High-confidence only</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top Picks Today</div><div class="kpi-value" id="kpi-picks">—</div><div class="kpi-sub" id="kpi-picks-sub">High-confidence only</div></div>
       <div class="kpi-card"><div class="kpi-label">Arb Opportunities</div><div class="kpi-value" id="kpi-arb">—</div><div class="kpi-sub" id="kpi-arb-sub"></div></div>
       <div class="kpi-card"><div class="kpi-label">Last Update</div><div class="kpi-value" id="kpi-fresh">—</div><div class="kpi-sub" id="kpi-fresh-delta"></div></div>
     </div>
@@ -646,7 +646,10 @@ let picksReq       = 0;   // request counters: only the latest response renders
 let arbReq         = 0;
 let oddsReq        = 0;
 let newsReq        = 0;
-let pricesAsOf     = null;   // newest sportsbook timestamp in the feed, when it carries one
+let pricesAsOf     = null;   // price time of the least recently updated game on screen
+let priceAgeUnknown = false; // true when a game on screen reports no price time
+let feedFlagStale  = false;  // the feed itself says it served cached data
+let oddsFailedSports = [];   // sports the feed reported as failed upstream
 let picksStatus    = 'ok';   // ok | partial | unavailable
 let arbStatus      = 'ok';   // ok | partial | auth | unavailable
 
@@ -729,7 +732,12 @@ function extractGames(data) {
   return games.filter(g => (seen.has(g.id) ? false : (seen.add(g.id), true)));
 }
 function validateGame(g) {
-  return !g.completed && isToday(g.commence_time) && g.bookmakers.length > 0;
+  const priced = g.bookmakers.some(b => b.markets.some(m => m.outcomes.some(o => o.price != null && o.price !== 0)));
+  return !g.completed && isToday(g.commence_time) && priced;
+}
+// A pick or price gap is shown only for a game that starts later today.
+function startsLaterToday(ts) {
+  return !!ts && !isNaN(new Date(ts)) && isToday(ts) && !hasStarted(ts);
 }
 function leagueLabel(g) {
   return (SPORT_META[g.sport_key] || {}).label || g.sport_title || '';
@@ -759,13 +767,20 @@ function linedQuote(list) {
   const best = bestQuote(atPoint);
   return { point, price: best ? best.price : null, book: best ? best.book : atPoint[0].book };
 }
-function newestUpdate(games) {
-  let newest = 0;
-  games.forEach(g => g.bookmakers.forEach(b => {
-    const t = b.last_update ? new Date(b.last_update).getTime() : NaN;
-    if (!isNaN(t) && t > newest) newest = t;
-  }));
-  return newest ? new Date(newest) : null;
+// Price age for a set of games. Each game is as fresh as its newest sportsbook
+// update; the set is only as fresh as its least recently updated game.
+// Returns { asOf: Date|null, unknown: true when any game reports no time }.
+function priceAge(games) {
+  let oldest = Infinity, unknown = false;
+  games.forEach(g => {
+    let newest = 0;
+    g.bookmakers.forEach(b => {
+      const t = b.last_update ? new Date(b.last_update).getTime() : NaN;
+      if (!isNaN(t) && t > newest) newest = t;
+    });
+    if (!newest) unknown = true; else if (newest < oldest) oldest = newest;
+  });
+  return { asOf: isFinite(oldest) ? new Date(oldest) : null, unknown };
 }
 function filterBySport(items, sport) {
   if (!sport || sport === 'all') return items;
@@ -844,6 +859,9 @@ function setFeedState(state) {
   const shown = state === 'live' || state === 'stale';
   document.getElementById('feed-status-time').textContent =
     !shown ? '' : pricesAsOf ? '· prices as of ' + fmtClock(pricesAsOf) : lastChecked ? '· checked ' + fmtClock(lastChecked) : '';
+  pill.title = !shown ? '' : pricesAsOf
+    ? 'Every game on screen has a sportsbook price at least this recent.' + (priceAgeUnknown ? ' Some games report no price time.' : '')
+    : 'The feed does not report when prices were last updated.';
   document.getElementById('offline-banner').style.display = state === 'offline' ? 'flex' : 'none';
 }
 function renderSkeletons() {
@@ -874,13 +892,6 @@ function showOffline(msg) {
   document.getElementById('hero-sub').textContent = 'The live feed is offline. Games load automatically when it reconnects.';
   setFeedState('offline');
   renderOfflineEmpty();
-}
-// Called only after odds have actually loaded. A reachable server alone does
-// not make the feed "Live".
-function markOddsLoaded(stale) {
-  backendOnline = true;
-  lastChecked = new Date();
-  setFeedState(stale ? 'stale' : 'live');
 }
 function renderOfflineEmpty() {
   // Feed-dependent sections are hidden while offline; clear them so nothing
@@ -916,11 +927,14 @@ async function fetchOdds(sport) {
     const games = extractGames(data).filter(validateGame)
       .sort((a, b) => new Date(a.commence_time) - new Date(b.commence_time));
     if (req !== oddsReq) return;
+    // The feed can answer 200 while one or more sports failed upstream.
+    const per = data && Array.isArray(data.perSport) ? data.perSport : [];
+    oddsFailedSports = per.filter(p => p && p.dataSource === 'error').map(p => p.sport);
+    if (per.length && oddsFailedSports.length === per.length) throw new Error('every sport failed upstream');
     allGamesCache = games;
-    pricesAsOf = newestUpdate(games);
-    const stale = (data && data.stale === true) ||
-      (pricesAsOf != null && Date.now() - pricesAsOf.getTime() > CONFIG.STALE_AFTER_MS);
-    markOddsLoaded(stale);
+    feedFlagStale = !!(data && data.stale === true) || per.some(p => p && p.stale === true);
+    backendOnline = true;
+    lastChecked = new Date();
     renderAll(games, currentSport);
   } catch(e) {
     if (req !== oddsReq) return;
@@ -947,6 +961,7 @@ async function fetchPicks(sport) {
     renderPicksGrid('picks-grid', sport, 'picks-meta');
     renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
     document.getElementById('kpi-picks').textContent  = '—';
+    document.getElementById('kpi-picks-sub').textContent = 'No model for this sport';
     document.getElementById('badge-picks').style.display = 'none';
     return;
   }
@@ -971,7 +986,8 @@ async function fetchPicks(sport) {
     .filter(r => r.status === 'fulfilled')
     .flatMap(r => r.value)
     .filter(p => p.tier !== 'low')                                   // low confidence picks are not shown
-    .filter(p => !p.commenceTime || !hasStarted(p.commenceTime))     // pregame picks only
+    .filter(p => startsLaterToday(p.commenceTime))                   // today's pregame picks only
+    .filter(p => !/^(PASS|NO BET)/i.test(String(p.verdict)))         // the model's own "pass" is not a pick
     .sort((a, b) => rank[a.tier] - rank[b.tier] || (b.ev == null ? -Infinity : b.ev) - (a.ev == null ? -Infinity : a.ev));
   renderPicksGrid('picks-grid', sport, 'picks-meta');
   renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
@@ -980,6 +996,8 @@ async function fetchPicks(sport) {
   if (allPicksCache.length) { badge.textContent = allPicksCache.length; badge.style.display = ''; }
   else { badge.style.display = 'none'; }
   document.getElementById('kpi-picks').textContent = picksStatus === 'unavailable' ? '—' : String(highCount);
+  document.getElementById('kpi-picks-sub').textContent =
+    picksStatus === 'unavailable' ? 'Picks unavailable' : picksStatus === 'partial' ? 'High-confidence · some models did not respond' : 'High-confidence only';
 }
 
 // ─── ARB FETCH ─────────────────────────────────────────────────────────────
@@ -1000,8 +1018,10 @@ async function fetchArb(sport) {
         .then(data => {
           if (!data || !Array.isArray(data.opportunities)) throw new Error('unexpected format');
           return data.opportunities
-            .filter(o => o && num(o.arb_percent) != null && Array.isArray(o.legs) && o.legs.length >= 2)
-            .filter(o => !o.commence_time || !hasStarted(o.commence_time))   // pregame prices only
+            .filter(o => o && num(o.arb_percent) > 0 && Array.isArray(o.legs) && o.legs.length >= 2)
+            .filter(o => o.legs.every(l => l && num(l.price) != null && num(l.price) !== 0 && l.book))
+            .filter(o => new Set(o.legs.map(l => String(l.book))).size >= 2)   // a gap needs two different books
+            .filter(o => startsLaterToday(o.commence_time))                    // today's pregame prices only
             .map(o => ({ ...o, arb_percent: num(o.arb_percent), sport_key: data.sport || s }));
         })
     )
@@ -1026,6 +1046,7 @@ async function fetchArb(sport) {
   document.getElementById('kpi-arb').textContent     = down ? '—' : String(allArbCache.length);
   document.getElementById('kpi-arb-sub').textContent =
     arbStatus === 'auth' ? 'Sign in required' : arbStatus === 'unavailable' ? 'Scan unavailable'
+      : arbStatus === 'partial' ? 'Some sports did not respond'
       : allArbCache.length ? 'Cross-book price gaps' : 'None in the last scan';
 }
 
@@ -1129,14 +1150,25 @@ function renderAll(games, sport) {
   updateHeroSub(games, sport);
   buildTicker(filtered);
   const started = filtered.filter(g => hasStarted(g.commence_time)).length;
+  // "Live" is earned by the games on screen, not by any one fresh quote elsewhere.
+  const age = priceAge(filtered);
+  pricesAsOf = age.asOf; priceAgeUnknown = age.unknown;
+  const old = pricesAsOf != null && Date.now() - pricesAsOf.getTime() > CONFIG.STALE_AFTER_MS;
+  setFeedState(feedFlagStale || old ? 'stale' : 'live');
+  const missing = oddsFailedSports.filter(k => !sport || sport === 'all' || k === sport)
+    .map(k => (SPORT_META[k] || {}).label || k);
   document.getElementById('topbar-date').textContent = todayLabel();
   document.getElementById('kpi-games').textContent   = filtered.length;
   document.getElementById('kpi-games-d').textContent = todayLabel() + (sportMeta ? ' · ' + sportMeta.label : '');
   document.getElementById('kpi-fresh').textContent   = fmtClock(pricesAsOf || lastChecked);
-  document.getElementById('kpi-fresh-delta').textContent = pricesAsOf ? 'Newest sportsbook price' : 'Last successful check';
+  document.getElementById('kpi-fresh-delta').textContent =
+    !filtered.length ? 'Last successful check'
+    : !pricesAsOf ? 'Last check · price times not reported'
+    : priceAgeUnknown ? 'Oldest game price · some times not reported' : 'Oldest game price on screen';
   document.getElementById('odds-meta').textContent =
     filtered.length + ' game' + (filtered.length !== 1 ? 's' : '') + ' with odds' +
-    (started ? ' · ' + started + ' already started' : '') + ' · checked ' + fmtClock(lastChecked);
+    (started ? ' · ' + started + ' already started' : '') + ' · checked ' + fmtClock(lastChecked) +
+    (missing.length ? ' · odds unavailable for ' + missing.join(', ') : '');
 }
 
 function updateHeroSub(games, sport) {
@@ -1145,7 +1177,9 @@ function updateHeroSub(games, sport) {
   document.getElementById('hero-sub').textContent =
     relevant.length
       ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' with odds today' + (sportMeta ? ' · ' + sportMeta.label : ' across all sports') + '.'
-      : 'No games with odds in today\u2019s feed' + (sportMeta ? ' for ' + sportMeta.label : '') + '.';
+      : oddsFailedSports.some(k => !sportMeta || k === sport)
+        ? 'Odds are unavailable right now' + (sportMeta ? ' for ' + sportMeta.label : ' for some sports') + '.'
+        : 'No games with odds in today\u2019s feed' + (sportMeta ? ' for ' + sportMeta.label : '') + '.';
 }
 
 function updateSportCounts(games) {
@@ -1196,7 +1230,10 @@ function renderOddsTable(games) {
   const table = tbody.closest('table');
   if (!games || !games.length) {
     table.classList.remove('has-draw');
-    tbody.innerHTML = '<tr><td colspan="8">' + emptyState('calendar-x', 'No games with odds', 'Today\u2019s feed has no games with odds for this filter. Try a different sport.') + '</td></tr>';
+    const failed = oddsFailedSports.some(k => currentSport === 'all' || k === currentSport);
+    tbody.innerHTML = '<tr><td colspan="8">' + (failed
+      ? emptyState('cloud-off', 'Odds unavailable', 'The odds provider did not answer for ' + (currentSport === 'all' ? 'one or more sports' : 'this sport') + '. This is not the same as no games.')
+      : emptyState('calendar-x', 'No games with odds', 'Today\u2019s feed has no games with odds for this filter. Try a different sport.')) + '</td></tr>';
     refreshIcons();
     return;
   }
@@ -1435,6 +1472,11 @@ async function setSport(sport) {
   });
   if (!backendOnline) return;
   renderAll(allGamesCache, sport);
+  const cards = '<div class="skeleton sk-card"></div>'.repeat(3);
+  ['picks-grid', 'sharp-picks-grid', 'arb-grid'].forEach(id => { document.getElementById(id).innerHTML = cards; });
+  ['picks-meta', 'sharp-meta', 'arb-meta'].forEach(id => { const m = document.getElementById(id); if (m) m.textContent = 'Loading…'; });
+  ['kpi-picks', 'kpi-arb'].forEach(id => { document.getElementById(id).textContent = '—'; });
+  ['badge-picks', 'badge-arb'].forEach(id => { document.getElementById(id).style.display = 'none'; });
   await Promise.all([fetchPicks(sport), fetchArb(sport)]);
 }
 document.querySelectorAll('.sport-tile[data-sport]').forEach(tile =>

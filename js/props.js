@@ -11,7 +11,7 @@
   }
   function signed(v) {
     const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
-    if (!isFinite(n)) return v == null || v === '' ? '—' : esc(v);
+    if (!isFinite(n) || n === 0) return '—';   // zero or non numeric is not a price
     return (n > 0 ? '+' : '') + n;
   }
 
