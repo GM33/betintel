@@ -4,87 +4,135 @@
     "TENNIS_SPORT_KEY_NOTES": "Using general ATP fallback. Tournament-specific keys: tennis_atp_wimbledon (Jun21-Jul12), tennis_atp_stuttgart (Jun6-14), tennis_atp_queens (Jun13-21). Update TENNIS_SPORT_KEY in Railway + Vercel env when a specific tournament is active."
   },
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/api/arb",
+      "destination": "/api/route-picks?__route=arb"
+    },
+    {
+      "source": "/api/calibration",
+      "destination": "/api/route-data?__route=calibration"
+    },
+    {
+      "source": "/api/checkout",
+      "destination": "/api/route-core?__route=checkout"
+    },
+    {
+      "source": "/api/clv",
+      "destination": "/api/route-data?__route=clv"
+    },
+    {
+      "source": "/api/event-odds",
+      "destination": "/api/route-core?__route=event-odds"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/route-core?__route=health"
+    },
+    {
+      "source": "/api/index",
+      "destination": "/api/route-core?__route=index"
+    },
+    {
+      "source": "/api/mlb-cron",
+      "destination": "/api/route-cron?__route=mlb-cron"
+    },
+    {
+      "source": "/api/mlb-picks",
+      "destination": "/api/route-picks?__route=mlb-picks"
+    },
+    {
+      "source": "/api/nba-cron",
+      "destination": "/api/route-cron?__route=nba-cron"
+    },
+    {
+      "source": "/api/nba-health",
+      "destination": "/api/route-core?__route=nba-health"
+    },
+    {
+      "source": "/api/nba-picks",
+      "destination": "/api/route-picks?__route=nba-picks"
+    },
+    {
+      "source": "/api/nba-resolve",
+      "destination": "/api/route-cron?__route=nba-resolve"
+    },
+    {
+      "source": "/api/nba-validation",
+      "destination": "/api/route-data?__route=nba-validation"
+    },
+    {
+      "source": "/api/news",
+      "destination": "/api/route-data?__route=news"
+    },
+    {
+      "source": "/api/odds",
+      "destination": "/api/route-data?__route=odds"
+    },
+    {
+      "source": "/api/parlay-edge",
+      "destination": "/api/route-picks?__route=parlay-edge"
+    },
+    {
+      "source": "/api/picks-log",
+      "destination": "/api/route-data?__route=picks-log"
+    },
+    {
+      "source": "/api/railway-events",
+      "destination": "/api/route-core?__route=railway-events"
+    },
+    {
+      "source": "/api/sports",
+      "destination": "/api/route-core?__route=sports"
+    },
+    {
+      "source": "/api/tennis-picks",
+      "destination": "/api/route-picks?__route=tennis-picks"
+    },
+    {
+      "source": "/api/wnba-cron",
+      "destination": "/api/route-cron?__route=wnba-cron"
+    },
+    {
+      "source": "/api/wnba-picks",
+      "destination": "/api/route-picks?__route=wnba-picks"
+    },
+    {
+      "source": "/api/wnba-resolve",
+      "destination": "/api/route-cron?__route=wnba-resolve"
+    },
+    {
+      "source": "/api/picks-log/resolve",
+      "destination": "/api/route-data?__route=picks-log"
+    },
+    {
+      "source": "/api/clv/snapshot",
+      "destination": "/api/route-data?__route=clv"
+    }
   ],
   "functions": {
-    "api/index.js": {
-      "memory": 128,
-      "maxDuration": 5
+    "api/route-core.js": {
+      "memory": 256,
+      "maxDuration": 10,
+      "includeFiles": "index.html"
     },
-    "api/news.js": {
+    "api/route-picks.js": {
+      "memory": 512,
+      "maxDuration": 30
+    },
+    "api/route-data.js": {
       "memory": 256,
       "maxDuration": 15
     },
-    "api/parlay-edge.js": {
-      "memory": 512,
+    "api/route-cron.js": {
+      "memory": 256,
       "maxDuration": 30
     },
     "api/webhook.js": {
       "memory": 256,
-      "maxDuration": 10
-    },
-    "api/tennis-picks.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/picks-log.js": {
-      "memory": 128,
-      "maxDuration": 10
-    },
-    "api/calibration.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/odds.js": {
-      "memory": 256,
-      "maxDuration": 10
-    },
-    "api/nba-picks.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/nba-resolve.js": {
-      "memory": 256,
-      "maxDuration": 30
-    },
-    "api/nba-validation.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/nba-cron.js": {
-      "memory": 128,
-      "maxDuration": 30
-    },
-    "api/arb.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/clv.js": {
-      "memory": 256,
-      "maxDuration": 15
-    },
-    "api/event-odds.js": {
-      "memory": 128,
-      "maxDuration": 10
-    },
-    "api/sports.js": {
-      "memory": 128,
-      "maxDuration": 5
-    },
-    "api/health.js": {
-      "memory": 128,
-      "maxDuration": 5
-    },
-    "api/nba-health.js": {
-      "memory": 128,
-      "maxDuration": 5
-    },
-    "api/checkout.js": {
-      "memory": 128,
-      "maxDuration": 10
-    },
-    "api/railway-events.js": {
-      "memory": 128,
       "maxDuration": 10
     }
   },
@@ -92,8 +140,14 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options",        "value": "DENY" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     }
   ]
