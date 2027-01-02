@@ -1,4 +1,4 @@
-const { fetchOdds, isAllowedSport } = require('./_lib/odds');
+const { fetchOdds, isAllowedSport } = require('../odds');
 
 // Calculate implied probability from American odds
 function impliedProb(americanOdds) {

@@ -9,7 +9,7 @@
 
 'use strict';
 
-const { logPicks, resolvePick, fetchPicks, fetchPendingPickIds } = require('./_lib/picks-store');
+const { logPicks, resolvePick, fetchPicks, fetchPendingPickIds } = require('../picks-store');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

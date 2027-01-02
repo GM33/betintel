@@ -26,9 +26,9 @@
 'use strict';
 
 let redis;
-try { redis = require('./_lib/redis-client'); } catch { redis = null; }
+try { redis = require('../redis-client'); } catch { redis = null; }
 
-const { noVig } = require('./_lib/no-vig');
+const { noVig } = require('../no-vig');
 
 const SPORTS = ['mlb', 'nba', 'wnba'];
 const CLOSE_SNAP_TTL = 60 * 60 * 72; // 72hr

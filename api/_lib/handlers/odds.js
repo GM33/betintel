@@ -2,8 +2,8 @@
 // BetIntel live odds endpoint — Redis-backed cache, stale fallback, dataSource flag
 // Supports ?sport=all to aggregate across all active sports in parallel
 
-const { fetchOdds, isAllowedSport, sanitizeMarkets, normalizeEvents, getRateLimitState, ERROR_CODES } = require('./_lib/odds');
-const { maybeLogNbaSnapshot } = require('./_lib/nba-snapshot-hook');
+const { fetchOdds, isAllowedSport, sanitizeMarkets, normalizeEvents, getRateLimitState, ERROR_CODES } = require('../odds');
+const { maybeLogNbaSnapshot } = require('../nba-snapshot-hook');
 
 // Sports fetched when ?sport=all
 const ALL_SPORTS = [

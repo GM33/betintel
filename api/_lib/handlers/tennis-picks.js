@@ -13,11 +13,11 @@
 
 'use strict';
 
-const { noVig, edgeVsNoVig, auditMarket, americanToImplied } = require('./_lib/no-vig');
-const { buildMatchModel }                                     = require('./_lib/match-model');
-const { priceProp }                                           = require('./_lib/prop-models');
-const { enrichPropsWithOpp }                                  = require('./_lib/tennis-odds-bridge');
-const { logPicks }                                            = require('./_lib/picks-store');
+const { noVig, edgeVsNoVig, auditMarket, americanToImplied } = require('../no-vig');
+const { buildMatchModel }                                     = require('../match-model');
+const { priceProp }                                           = require('../prop-models');
+const { enrichPropsWithOpp }                                  = require('../tennis-odds-bridge');
+const { logPicks }                                            = require('../picks-store');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MIN_EDGE_PTS                = 3;

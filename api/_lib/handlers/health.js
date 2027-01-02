@@ -7,7 +7,7 @@
 // Added:
 //  lastRailwayEvent — read from Redis key written by api/railway-events.js
 
-const { fetchOdds } = require('./_lib/odds');
+const { fetchOdds } = require('../odds');
 
 const STALE_WINDOW_MS  = Number(process.env.ODDS_STALE_WINDOW_SECONDS || 120) * 1000;
 const PROBE_SPORT      = process.env.ODDS_HEALTH_PROBE_SPORT || 'baseball_mlb';

@@ -113,17 +113,14 @@ def build_game_features_for_date(date: str):
         if sp_era_gap is not None and sp_era_gap >= 1.5 and is_home == 0:
             underdog_confidence_flag = 1
 
-        park_total_adjustment = float(park_runs_factor) - 1.0 if park_runs_factor is not None else 0.0
-
+        # sp_era_gap and park_total_adjustment are GENERATED columns: Postgres fills them.
         cur.execute("""
             UPDATE game_run_data
             SET team_slg_recent = COALESCE(%s, team_slg_recent),
                 opp_slg_recent = COALESCE(%s, opp_slg_recent),
                 sp_era = COALESCE(%s, sp_era),
                 sp_proj_era = COALESCE(%s, sp_proj_era),
-                sp_era_gap = COALESCE(%s, sp_era_gap),
                 bp_fatigue_idx = COALESCE(%s, bp_fatigue_idx),
-                park_total_adjustment = COALESCE(%s, park_total_adjustment),
                 underdog_confidence_flag = COALESCE(%s, underdog_confidence_flag)
             WHERE game_id = %s AND team_id = %s AND is_home = %s
         """, (
@@ -131,9 +128,7 @@ def build_game_features_for_date(date: str):
             opp_slg_recent,
             sp_era,
             sp_proj_era,
-            sp_era_gap,
             bp_fatigue_idx,
-            park_total_adjustment,
             underdog_confidence_flag,
             game_id,
             team_id,

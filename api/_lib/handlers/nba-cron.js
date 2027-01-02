@@ -5,11 +5,11 @@
 //
 //   1. Morning snapshot (07:00 ET / 12:00 UTC) — logs today's predictions
 //      schedule = "0 12 * * *"
-//      command  = "node -e \"require('./api/nba-cron.js').snapshot()\""
+//      command  = "node -e \"require('./api/_lib/handlers/nba-cron.js').snapshot()\""
 //
 //   2. Nightly resolve (03:00 ET / 08:00 UTC next day) — grades yesterday
 //      schedule = "0 8 * * *"
-//      command  = "node -e \"require('./api/nba-cron.js').resolve()\""
+//      command  = "node -e \"require('./api/_lib/handlers/nba-cron.js').resolve()\""
 //
 // Or expose POST /api/nba-cron?step=snapshot|resolve and hit via HTTP cron.
 //

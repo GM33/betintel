@@ -15,7 +15,7 @@
 
 'use strict';
 
-const { fetchPredictions } = require('./_lib/nba-logger');
+const { fetchPredictions } = require('../nba-logger');
 
 // ── Stats helpers ─────────────────────────────────────────────────────────────
 

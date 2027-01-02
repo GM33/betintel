@@ -17,7 +17,7 @@ const {
   resolvePrediction,
   getOpenClose,
   fetchPredictions,
-} = require('./_lib/nba-logger');
+} = require('../nba-logger');
 
 const BDL_BASE            = 'https://api.balldontlie.io';
 const BDL_KEY             = process.env.BDL_API_KEY || null;

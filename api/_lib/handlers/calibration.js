@@ -18,8 +18,8 @@
 
 'use strict';
 
-const { evaluate, clvSummary, hitRateByTier, brierScore, edgeDistribution } = require('./_lib/backtest');
-const { fetchPicks } = require('./_lib/picks-store');
+const { evaluate, clvSummary, hitRateByTier, brierScore, edgeDistribution } = require('../backtest');
+const { fetchPicks } = require('../picks-store');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Use GET.' });

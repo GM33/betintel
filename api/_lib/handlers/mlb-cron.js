@@ -14,12 +14,12 @@
 
 'use strict';
 
-const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('./_lib/odds');
-const { evaluateAll }    = require('./_lib/mlb-model');
-const { logPrediction, snapshotOpenLine, getOpenClose } = require('./_lib/mlb-logger');
+const { fetchOdds, sanitizeMarkets, normalizeEvents } = require('../odds');
+const { evaluateAll }    = require('../mlb-model');
+const { logPrediction, snapshotOpenLine, getOpenClose } = require('../mlb-logger');
 
 let redis;
-try { redis = require('./_lib/redis-client'); } catch { redis = null; }
+try { redis = require('../redis-client'); } catch { redis = null; }
 
 const SPORT           = 'baseball_mlb';
 const REDIS_LIVE_KEY  = 'odds:live:baseball_mlb';
