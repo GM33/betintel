@@ -334,6 +334,10 @@
       .ticker-track,.skeleton,.icon-btn.is-busy svg,.feed-dot{animation:none!important;}
       .ticker-wrap{overflow-x:auto;}
     }
+    #main-content{min-width:0;}
+    .topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    @media(max-width:1023px){.topbar-date{display:none;}}
+    @media(max-width:899px){.feed-status-time{display:none;}}
     @media(pointer:coarse){
       .icon-btn{width:44px;height:44px;}
       .nav-item{min-height:48px;}
@@ -649,6 +653,9 @@ let lastChecked    = null;
 let hasLoadedOnce  = false;
 let initRunning    = false;
 let propsStarted   = false;
+let picksReq       = 0;   // request counters: only the latest response renders
+let arbReq         = 0;
+let oddsReq        = 0;
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────
 function fmtAmerican(price) {
@@ -779,6 +786,7 @@ function showConnecting() {
 }
 function showOffline(msg) {
   backendOnline = false;
+  picksReq++; arbReq++;   // drop responses still in flight
   lastChecked = new Date();
   const msgEl = document.getElementById('offline-msg');
   if (msgEl) msgEl.textContent = msg || "The live odds feed can't be reached right now, so games, picks and arbitrage are not shown.";
@@ -816,24 +824,30 @@ async function pollHealth() {
 
 // ─── ODDS FETCH ─────────────────────────────────────────────────────────────
 async function fetchOdds(sport) {
-  const url = CONFIG.RAILWAY_URL + CONFIG.ODDS_PATH + (sport && sport !== 'all' ? '?sport=' + sport : '');
+  // Always load every sport so the filter and the per-sport counts stay
+  // correct when the selection changes between polls.
+  const url = CONFIG.RAILWAY_URL + CONFIG.ODDS_PATH;
+  const req = ++oddsReq;
   try {
     const res  = await fetch(url, { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const raw  = Array.isArray(data) ? data : (data.games || data.data || []);
     const games = raw.filter(validateGame);
+    if (req !== oddsReq) return;
     allGamesCache = games;
     hideOffline();
-    renderAll(games, sport);
+    renderAll(games, currentSport);
     document.getElementById('odds-meta').textContent = games.length + ' validated games · updated ' + fmtClock();
   } catch(e) {
+    if (req !== oddsReq) return;
     showOffline('The odds feed returned an error (' + (e.message || 'connection failed') + '), so games, picks and arbitrage are not shown.');
   }
 }
 
 // ─── PICKS FETCH ─────────────────────────────────────────────────────────────
 async function fetchPicks(sport) {
+  const req = ++picksReq;
   const endpoints = CONFIG.PICKS_ENDPOINTS;
   let toFetch = [];
   if (sport && sport !== 'all' && endpoints[sport]) {
@@ -846,6 +860,7 @@ async function fetchPicks(sport) {
     renderPicksGrid('picks-grid', sport, 'picks-meta');
     renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
     document.getElementById('kpi-picks').textContent  = '0';
+    document.getElementById('badge-picks').style.display = 'none';
     return;
   }
   try {
@@ -860,6 +875,7 @@ async function fetchPicks(sport) {
           })
       )
     );
+    if (req !== picksReq) return;
     allPicksCache = results
       .filter(r => r.status === 'fulfilled')
       .flatMap(r => r.value || [])
@@ -879,6 +895,7 @@ async function fetchPicks(sport) {
 async function fetchArb(sport) {
   const ARB_SPORTS = ['baseball_mlb', 'basketball_nba', 'basketball_wnba', 'icehockey_nhl', 'soccer_epl'];
   const sportsToFetch = (sport && sport !== 'all') ? [sport] : ARB_SPORTS;
+  const req = ++arbReq;
 
   try {
     const results = await Promise.allSettled(
@@ -898,6 +915,7 @@ async function fetchArb(sport) {
       )
     );
 
+    if (req !== arbReq) return;
     allArbCache = results
       .filter(r => r.status === 'fulfilled')
       .flatMap(r => r.value || [])
@@ -1016,7 +1034,7 @@ function updateHeroSub(games, sport) {
   const sportMeta = sport && sport !== 'all' ? SPORT_META[sport] : null;
   document.getElementById('hero-sub').textContent =
     relevant.length
-      ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' today' + (sportMeta ? ' · ' + sportMeta.label + ' model active' : ' across all sports') + '.'
+      ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' today' + (!sportMeta ? ' across all sports' : CONFIG.PICKS_ENDPOINTS[sport] ? ' · ' + sportMeta.label + ' model active' : ' · ' + sportMeta.label) + '.'
       : 'No games scheduled for today.';
 }
 
@@ -1188,7 +1206,7 @@ const VIEW_TITLES = {
 };
 function viewFromHash() {
   const v = (location.hash || '').replace(/^#\/?/, '');
-  return VIEW_TITLES[v] ? v : 'dashboard';
+  return Object.prototype.hasOwnProperty.call(VIEW_TITLES, v) ? v : 'dashboard';
 }
 function switchView(view, moveFocus) {
   currentView = view;
@@ -1213,30 +1231,35 @@ function switchView(view, moveFocus) {
   }
   // Lazy-load news on first open
   if (view === 'news' && !newsCache.length) fetchNews(newsSport, newsTeam);
-  // Start props once; props.js sets its own refresh timer
-  if (view === 'props' && !propsStarted) {
-    if (window.BetIntel && window.BetIntel.initProps) {
-      propsStarted = true;
-      window.BetIntel.initProps('bi-props-container', 'mlb', 'strikeouts');
-    }
-  }
+  if (view === 'props') startProps();
 }
+// Start props once; props.js sets its own refresh timer. props.js is a
+// deferred script, so a direct load of #/props retries on DOMContentLoaded.
+function startProps() {
+  if (propsStarted || !(window.BetIntel && window.BetIntel.initProps)) return;
+  propsStarted = true;
+  window.BetIntel.initProps('bi-props-container', 'mlb', 'strikeouts');
+}
+document.addEventListener('DOMContentLoaded', () => { if (currentView === 'props') startProps(); });
 
 // Mobile drawer (opened from the tab bar "More" button)
 const navToggle = document.getElementById('tab-more');
+function setPageInert(on) {
+  ['main-content', 'tabbar', 'skip-link'].forEach(id => { document.getElementById(id).inert = on; });
+}
+// The drawer only exists on small screens; never leave the page inert on desktop
+matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) closeNav(false); });
 function openNav() {
   document.body.classList.add('nav-open');
   navToggle.setAttribute('aria-expanded', 'true');
-  document.getElementById('main-content').inert = true;
-  document.getElementById('tabbar').inert = true;
+  setPageInert(true);
   document.getElementById('nav-close').focus();
 }
 function closeNav(returnFocus) {
   if (!document.body.classList.contains('nav-open')) return;
   document.body.classList.remove('nav-open');
   navToggle.setAttribute('aria-expanded', 'false');
-  document.getElementById('main-content').inert = false;
-  document.getElementById('tabbar').inert = false;
+  setPageInert(false);
   if (returnFocus) navToggle.focus();
 }
 navToggle.addEventListener('click', openNav);
