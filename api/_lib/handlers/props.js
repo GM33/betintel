@@ -1,77 +1,54 @@
-// api/props.js — Vercel serverless proxy to Railway props endpoint
-const { createClient } = require('@supabase/supabase-js');
+// api/props.js — proxy to the Railway props endpoint
+'use strict';
 
-const RAILWAY_URL = process.env.RAILWAY_BACKEND_URL || 'https://betintel-production-a550.up.railway.app';
+const RAILWAY_URL =
+  process.env.RAILWAY_BACKEND_URL || 'https://betintel-production-a550.up.railway.app';
 
-// Free tier sees top 3, pro sees top 10, elite sees all
-const LIMITS = { free: 3, pro: 10, elite: Infinity };
+// Extend this list as the backend adds markets.
+const ALLOWED = new Set(['mlb/strikeouts']);
 
-// Same source of truth as api/arb.js: profiles.tier for a verified Supabase JWT.
-// Anything that cannot be verified gets the free tier.
-async function verifiedTier(authHeader) {
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-  if (!token) return 'free';
-
-  try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) return 'free';
-
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('tier')
-      .eq('id', user.id)
-      .single();
-    if (profileError || !profile) return 'free';
-
-    return Object.hasOwn(LIMITS, profile.tier) ? profile.tier : 'free';
-  } catch (err) {
-    console.error('[props] tier lookup failed:', err.message);
-    return 'free';
-  }
-}
+// Everyone gets the free limit until tier is verified server-side (see api/arb.js).
+const FREE_LIMIT = 3;
 
 module.exports = async function handler(req, res) {
-  const authHeader = req.headers['authorization'] || '';
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'method_not_allowed' });
+  }
 
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Vary', 'Authorization');
-  res.setHeader('Cache-Control', authHeader
-    ? 'private, no-store'
-    : 'public, s-maxage=300, stale-while-revalidate=60');
-
-  const { sport = 'mlb', market = 'strikeouts' } = req.query;
-  const userTier = await verifiedTier(authHeader);
+  const sport = String(req.query.sport || 'mlb');
+  const market = String(req.query.market || 'strikeouts');
+  if (!ALLOWED.has(`${sport}/${market}`)) {
+    return res.status(400).json({ error: 'unsupported_sport_or_market' });
+  }
 
   try {
-    const upstream = await fetch(
-      `${RAILWAY_URL}/props/${encodeURIComponent(sport)}/${encodeURIComponent(market)}`,
-      { headers: { 'x-internal-key': process.env.INTERNAL_CRON_SECRET || '' }, signal: AbortSignal.timeout(8000) }
-    );
+    const upstream = await fetch(`${RAILWAY_URL}/props/${sport}/${market}`, {
+      headers: { 'x-internal-key': process.env.INTERNAL_CRON_SECRET || '' },
+      signal: AbortSignal.timeout(8000),
+    });
 
     if (!upstream.ok) {
-      return res.status(upstream.status).json({ error: 'upstream_error', status: upstream.status });
+      console.error('[props] upstream status', upstream.status);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(502).json({ error: 'upstream_error', status: upstream.status });
     }
 
     const data = await upstream.json();
-    const props = Array.isArray(data.props) ? data.props : [];
+    const props = Array.isArray(data?.props) ? data.props : [];
+    const visible = props.slice(0, FREE_LIMIT);
 
-    const limit = LIMITS[userTier];
-    const visible = props.slice(0, limit);
-    const locked = props.length > limit;
-
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60');
     return res.status(200).json({
       props: visible,
-      locked,
+      locked: props.length > visible.length,
       total: props.length,
       visible: visible.length,
-      meta: { sport, market, userTier, refreshedAt: data.refreshedAt || new Date().toISOString() }
+      meta: { sport, market, userTier: 'free', refreshedAt: data?.refreshedAt || null },
     });
   } catch (err) {
     console.error('[props] upstream fetch failed:', err.message);
-    return res.status(503).json({ error: 'service_unavailable', message: err.message });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(503).json({ error: 'service_unavailable' });
   }
-}
+};
