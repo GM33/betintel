@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#131311" id="meta-theme-color" />
-  <title>BetIntel — Live Betting Intelligence</title>
+  <title>Today's Games · BetIntel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300..700;1,300..400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -76,13 +76,6 @@
     .nav-item.active{background:var(--color-primary-hl);color:var(--color-primary);font-weight:600;}
     .nav-item svg{width:16px;height:16px;flex-shrink:0;}
     .nav-item .badge{margin-left:auto;font-size:11px;font-weight:700;background:var(--color-primary);color:var(--color-text-inverse);padding:1px 6px;border-radius:var(--radius-full);}
-    .sidebar-bottom{padding:var(--space-3) var(--space-2);border-top:1px solid var(--color-divider);}
-    .sidebar-user{display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);cursor:pointer;transition:background var(--transition);width:100%;}
-    .sidebar-user:hover{background:var(--color-surface-offset);}
-    .avatar{width:28px;height:28px;background:var(--color-primary-hl);border-radius:var(--radius-full);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--color-primary);}
-    .user-info{display:flex;flex-direction:column;flex:1;min-width:0;}
-    .user-name{font-size:var(--text-sm);font-weight:600;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .user-plan{font-size:var(--text-xs);color:var(--color-text-muted);}
 
     #topbar{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-6);border-bottom:1px solid var(--color-divider);background:var(--color-surface);position:sticky;top:0;z-index:10;}
     .topbar-title{font-size:var(--text-base);font-weight:600;flex:1;}
@@ -157,10 +150,6 @@
     .ev-chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:var(--radius-full);font-size:11px;font-weight:700;}
     .ev-chip.pos{background:var(--color-success-hl);color:var(--color-success);}
     .ev-chip.neg{background:var(--color-error-hl);color:var(--color-error);}
-    .pick-signal-bar{display:flex;gap:4px;align-items:center;}
-    .signal-dot{width:8px;height:8px;border-radius:var(--radius-full);background:var(--color-border);}
-    .signal-dot.lit{background:var(--color-primary);}
-    .signal-label{font-size:11px;color:var(--color-text-faint);}
     .verdict-badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:var(--radius-full);text-transform:uppercase;letter-spacing:.06em;}
     .verdict-badge.bet{background:var(--color-success-hl);color:var(--color-success);}
     .verdict-badge.watch{background:var(--color-primary-hl);color:var(--color-primary);}
@@ -179,7 +168,6 @@
     .odds-value{font-weight:600;font-size:var(--text-sm);color:var(--color-text);}
     .odds-value.positive{color:var(--color-success);}
     .odds-value.negative{color:var(--color-error);}
-    .book-logo{display:inline-block;padding:2px 6px;border-radius:var(--radius-sm);font-size:11px;font-weight:700;background:var(--color-surface-offset);color:var(--color-text-muted);letter-spacing:.04em;}
     .time-chip{color:var(--color-text-faint);font-size:11px;}
     .today-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:var(--radius-full);background:var(--color-primary-hl);color:var(--color-primary);}
     .animate-in{animation:fadeSlideIn .35s ease-out both;}
@@ -368,6 +356,16 @@
       .sport-tile{flex-shrink:0;}
       .offline-banner .btn{width:100%;}
     }
+    /* accuracy pass */
+    .cell-sub{display:block;font-size:11px;font-weight:500;color:var(--color-text-muted);margin-top:2px;white-space:nowrap;}
+    .arb-matchup .cell-sub{display:inline;margin-left:var(--space-2);}
+    .odds-table .draw-col{display:none;}
+    .odds-table.has-draw .draw-col{display:table-cell;}
+    .status-chip{display:inline-block;font-size:11px;font-weight:700;color:var(--color-warning);background:var(--color-warning-hl);padding:2px 8px;border-radius:var(--radius-full);white-space:nowrap;}
+    .ev-chip.neutral{background:var(--color-surface-offset);color:var(--color-text-muted);}
+    .arb-profit-label{font-size:11px;font-weight:600;letter-spacing:0;color:var(--color-text-muted);}
+    .feed-status[data-state="stale"]{color:var(--color-warning);border-color:var(--color-warning);}
+    .feed-status[data-state="stale"] .feed-dot{background:var(--color-warning);}
   </style>
 </head>
 <body>
@@ -422,16 +420,6 @@
       <i data-lucide="settings"></i> Settings
     </a>
   </nav>
-  <div class="sidebar-bottom">
-    <button class="sidebar-user" aria-label="Account menu">
-      <div class="avatar">B</div>
-      <div class="user-info">
-        <span class="user-name">betintel.bet</span>
-        <span class="user-plan">Pro · Active</span>
-      </div>
-      <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--color-text-faint);"></i>
-    </button>
-  </div>
 </aside>
 
 <div id="main-content" data-view="dashboard" data-feed="connecting">
@@ -459,7 +447,7 @@
     <div class="hero-bg-glow"></div>
     <div class="hero-text">
       <h2 class="hero-headline" id="hero-headline">Beat the line.<br>Back the edge.</h2>
-      <p class="hero-sub" id="hero-sub">Connecting to live markets…</p>
+      <p class="hero-sub" id="hero-sub">Loading today's odds…</p>
     </div>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#/picks"><i data-lucide="star"></i> View Sharp Picks</a>
@@ -482,7 +470,7 @@
       <div class="kpi-card"><div class="kpi-label">Today's Games</div><div class="kpi-value" id="kpi-games">—</div><div class="kpi-sub" id="kpi-games-d"></div></div>
       <div class="kpi-card"><div class="kpi-label">Top Picks Today</div><div class="kpi-value" id="kpi-picks">—</div><div class="kpi-sub">High-confidence only</div></div>
       <div class="kpi-card"><div class="kpi-label">Arb Opportunities</div><div class="kpi-value" id="kpi-arb">—</div><div class="kpi-sub" id="kpi-arb-sub"></div></div>
-      <div class="kpi-card"><div class="kpi-label">Data Freshness</div><div class="kpi-value" id="kpi-fresh">—</div><div class="kpi-sub" id="kpi-fresh-delta"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Last Update</div><div class="kpi-value" id="kpi-fresh">—</div><div class="kpi-sub" id="kpi-fresh-delta"></div></div>
     </div>
 
     <div id="offline-banner" class="offline-banner" role="status" style="display:none">
@@ -513,9 +501,9 @@
       <div class="odds-table-wrap">
         <table class="odds-table" aria-label="Today's odds">
           <thead><tr>
-            <th scope="col">League</th><th scope="col">Matchup</th><th scope="col">Home ML</th><th scope="col">Away ML</th>
-            <th scope="col">Spread</th><th scope="col">Total</th><th scope="col">Best Book</th>
-            <th scope="col">EV</th><th scope="col">Time</th>
+            <th scope="col">League</th><th scope="col">Matchup</th><th scope="col">Best home</th><th scope="col">Best away</th>
+            <th scope="col" class="draw-col">Best draw</th><th scope="col">Home spread</th><th scope="col">Total</th>
+            <th scope="col">Start</th>
           </tr></thead>
           <tbody id="odds-tbody"></tbody>
         </table>
@@ -585,13 +573,13 @@
     <!-- ─────────────────────────────────────────────────────────────────── -->
 
     <section id="view-lineshop" style="display:none">
-      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="trending-up"></i></div><h2 class="section-title">Line Shopping</h2><p>Cross-book line comparison coming soon.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
+      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="trending-up"></i></div><h2 class="section-title">Line Shopping</h2><p>Cross-book line comparison is not available yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
     </section>
     <section id="view-parlay" style="display:none">
       <div class="empty-state"><div class="empty-state-icon"><i data-lucide="layers"></i></div><h2 class="section-title">Parlay Builder</h2><p>Build and optimize parlays from today's picks. This tool is not available yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
     </section>
     <section id="view-tracker" style="display:none">
-      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="bar-chart-2"></i></div><h2 class="section-title">Model Tracker</h2><p>NBA and WNBA model validation. No results are published here yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
+      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="bar-chart-2"></i></div><h2 class="section-title">Model Tracker</h2><p>Model validation results are not published here yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
     </section>
     <section id="view-settings" style="display:none">
       <div class="empty-state"><div class="empty-state-icon"><i data-lucide="settings"></i></div><h2 class="section-title">Settings</h2><p>Preferences, notifications, and account management. Not available yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
@@ -617,6 +605,7 @@ const CONFIG = {
   POLL_INTERVAL_MS:  30000,
   FETCH_TIMEOUT_MS:  10000,
   NEWS_REFRESH_MS:   300000, // 5 min
+  STALE_AFTER_MS:    30 * 60 * 1000, // prices older than this are labelled Delayed
   PICKS_ENDPOINTS: {
     basketball_nba:  '/api/nba-picks',
     basketball_wnba: '/api/wnba-picks',
@@ -648,7 +637,7 @@ let newsSport      = 'all';
 let newsTeam       = '';
 let currentView    = 'dashboard';
 let backendOnline  = false;
-let feedState      = 'connecting';   // connecting | live | offline
+let feedState      = 'connecting';   // connecting | live | stale | offline
 let lastChecked    = null;
 let hasLoadedOnce  = false;
 let initRunning    = false;
@@ -656,19 +645,22 @@ let propsStarted   = false;
 let picksReq       = 0;   // request counters: only the latest response renders
 let arbReq         = 0;
 let oddsReq        = 0;
+let newsReq        = 0;
+let pricesAsOf     = null;   // newest sportsbook timestamp in the feed, when it carries one
+let picksStatus    = 'ok';   // ok | partial | unavailable
+let arbStatus      = 'ok';   // ok | partial | auth | unavailable
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────
 function fmtAmerican(price) {
-  if (price == null) return '—';
-  const n = typeof price === 'string' ? parseFloat(price) : price;
-  if (isNaN(n)) return '—';
+  const n = num(price);
+  if (n == null || n === 0) return '—';
   return n > 0 ? '+' + n : String(n);
 }
 function fmtGameTime(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
   if (isNaN(d)) return '—';
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 function fmtRelTime(ts) {
   if (!ts) return '';
@@ -685,8 +677,95 @@ function isToday(ts) {
   const d = new Date(ts), now = new Date();
   return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
 }
+function hasStarted(ts) {
+  const t = new Date(ts).getTime();
+  return !isNaN(t) && t <= Date.now();
+}
+function num(v) {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && isFinite(n) ? n : null;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ─── DATA SHAPE ────────────────────────────────────────────────────────────
+// The odds feed is read in one agreed shape. Both the provider's field names
+// (home_team) and the API wrapper's (homeTeam) are accepted. Anything else is
+// treated as unavailable instead of being shown as "no games".
+function normaliseGame(e) {
+  if (!e || typeof e !== 'object') return null;
+  const home  = e.home_team || e.homeTeam;
+  const away  = e.away_team || e.awayTeam;
+  const start = e.commence_time || e.commenceTime;
+  if (!home || !away || !start || isNaN(new Date(start))) return null;
+  const bookmakers = (Array.isArray(e.bookmakers) ? e.bookmakers : []).map(b => ({
+    title: String(b.title || b.key || b.bookmakerKey || ''),
+    last_update: b.last_update || b.lastUpdate || null,
+    markets: (Array.isArray(b.markets) ? b.markets : []).map(m => ({
+      key: String(m.key || m.marketKey || ''),
+      outcomes: (Array.isArray(m.outcomes) ? m.outcomes : []).map(o => ({
+        name: String(o.name || ''), price: num(o.price), point: o.point == null ? null : num(o.point),
+      })),
+    })),
+  }));
+  return {
+    id: String(e.id || (home + '|' + away + '|' + start)),
+    sport_key: String(e.sport_key || e.sportKey || ''),
+    sport_title: String(e.sport_title || e.sportTitle || ''),
+    home_team: String(home), away_team: String(away),
+    commence_time: start, completed: e.completed === true, bookmakers,
+  };
+}
+function extractGames(data) {
+  const list = Array.isArray(data) ? data
+    : data && Array.isArray(data.games)  ? data.games
+    : data && Array.isArray(data.events) ? data.events
+    : data && Array.isArray(data.data)   ? data.data : null;
+  if (!list) throw new Error('unexpected format');
+  const games = list.map(normaliseGame).filter(Boolean);
+  if (list.length && !games.length) throw new Error('unexpected format');
+  const seen = new Set();
+  return games.filter(g => (seen.has(g.id) ? false : (seen.add(g.id), true)));
+}
 function validateGame(g) {
-  return g && g.home_team && g.away_team && g.commence_time && isToday(g.commence_time) && (g.bookmakers || []).length > 0;
+  return !g.completed && isToday(g.commence_time) && g.bookmakers.length > 0;
+}
+function leagueLabel(g) {
+  return (SPORT_META[g.sport_key] || {}).label || g.sport_title || '';
+}
+// Every sportsbook quote for one outcome of one market.
+function quotes(g, marketKey, outcomeName) {
+  const out = [];
+  g.bookmakers.forEach(b => {
+    const m = b.markets.find(x => x.key === marketKey);
+    const o = m && m.outcomes.find(x => x.name === outcomeName);
+    if (o) out.push({ price: o.price === 0 ? null : o.price, point: o.point, book: b.title });
+  });
+  return out;
+}
+// Best price for the bettor is the highest American number.
+function bestQuote(list) {
+  return list.filter(q => q.price != null).reduce((a, b) => (!a || b.price > a.price ? b : a), null);
+}
+// For spreads and totals: the line most books agree on, then the best price at that line.
+function linedQuote(list) {
+  const withPoint = list.filter(q => q.point != null);
+  if (!withPoint.length) return null;
+  const counts = new Map();
+  withPoint.forEach(q => counts.set(q.point, (counts.get(q.point) || 0) + 1));
+  const point = [...counts.entries()].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0][0];
+  const atPoint = withPoint.filter(q => q.point === point);
+  const best = bestQuote(atPoint);
+  return { point, price: best ? best.price : null, book: best ? best.book : atPoint[0].book };
+}
+function newestUpdate(games) {
+  let newest = 0;
+  games.forEach(g => g.bookmakers.forEach(b => {
+    const t = b.last_update ? new Date(b.last_update).getTime() : NaN;
+    if (!isNaN(t) && t > newest) newest = t;
+  }));
+  return newest ? new Date(newest) : null;
 }
 function filterBySport(items, sport) {
   if (!sport || sport === 'all') return items;
@@ -705,25 +784,23 @@ function todayLabel() {
   return new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
 }
 function normalisePick(p, sportKey) {
-  const confidence = (p.confidence || p.tier || 'LOW').toUpperCase();
-  const tier        = confidence === 'HIGH' ? 'high' : confidence === 'MED' ? 'med' : 'low';
-  const edgeStr     = p.modelEdge || '';
-  const edgeNum     = edgeStr ? parseFloat(edgeStr) : null;
+  const confidence = String(p.confidence || p.tier || 'LOW').toUpperCase();
+  const tier       = confidence === 'HIGH' ? 'high' : (confidence === 'MED' || confidence === 'MEDIUM') ? 'med' : 'low';
   return {
     sport: sportKey, sport_key: sportKey,
     sportLabel: (SPORT_META[sportKey] || {}).label || sportKey,
     matchup: p.game || p.matchup || '',
     bet: p.selection || p.bet || '',
     market: p.market || '',
-    line: p.line != null ? p.line : (p.priceAtEval || ''),
-    priceAtEval: p.priceAtEval || null,
+    line: p.line != null && p.line !== '' ? p.line : null,
+    priceAtEval: num(p.priceAtEval),
+    commenceTime: p.commenceTime || p.commence_time || null,
     modelProb: p.modelProb || null,
-    modelEdge: p.modelEdge || null,
-    ev: edgeNum, tier, confidence,
+    modelEdge: p.modelEdge != null && p.modelEdge !== '' ? p.modelEdge : null,
+    ev: num(typeof p.modelEdge === 'string' ? p.modelEdge.replace('%', '') : p.modelEdge),
+    tier, confidence,
     verdict: p.verdict || tier.toUpperCase(),
-    lineDelta: p.lineDelta || null,
-    isHighMove: p.isHighMove || false,
-    signals: (p.isHighMove ? 1 : 0) + (edgeNum && Math.abs(edgeNum) > 0.04 ? 2 : edgeNum && Math.abs(edgeNum) > 0.025 ? 1 : 0),
+    isHighMove: p.isHighMove === true,
     reasoning: p.reasoning || null,
   };
 }
@@ -755,7 +832,7 @@ function normalisePick(p, sportKey) {
 document.getElementById('topbar-date').textContent = todayLabel();
 
 // ─── FEED STATE ─────────────────────────────────────────────────────────────
-// One source of truth for connecting / live / offline. CSS reads data-feed on
+// One source of truth for connecting / live / stale / offline. CSS reads data-feed on
 // #main-content and hides feed-dependent sections while the feed is offline.
 function setFeedState(state) {
   feedState = state;
@@ -763,9 +840,10 @@ function setFeedState(state) {
   const pill = document.getElementById('feed-status');
   pill.dataset.state = state;
   document.getElementById('feed-status-text').textContent =
-    state === 'live' ? 'Live' : state === 'offline' ? 'Offline' : 'Connecting';
+    state === 'live' ? 'Live' : state === 'stale' ? 'Delayed' : state === 'offline' ? 'Offline' : 'Connecting';
+  const shown = state === 'live' || state === 'stale';
   document.getElementById('feed-status-time').textContent =
-    state === 'live' && lastChecked ? '· updated ' + fmtClock(lastChecked) : '';
+    !shown ? '' : pricesAsOf ? '· prices as of ' + fmtClock(pricesAsOf) : lastChecked ? '· checked ' + fmtClock(lastChecked) : '';
   document.getElementById('offline-banner').style.display = state === 'offline' ? 'flex' : 'none';
 }
 function renderSkeletons() {
@@ -776,18 +854,19 @@ function renderSkeletons() {
   document.getElementById('sharp-picks-grid').innerHTML = cards;
   document.getElementById('arb-grid').innerHTML         = cards;
   document.getElementById('odds-tbody').innerHTML =
-    '<tr><td colspan="9"><span class="skeleton sk-line"></span></td></tr>'.repeat(4);
+    '<tr><td colspan="8"><span class="skeleton sk-line"></span></td></tr>'.repeat(4);
 }
 function showConnecting() {
   backendOnline = false;
   setFeedState('connecting');
-  document.getElementById('hero-sub').textContent = 'Connecting to live markets…';
+  document.getElementById('hero-sub').textContent = 'Loading today\u2019s odds…';
   renderSkeletons();
 }
 function showOffline(msg) {
   backendOnline = false;
   picksReq++; arbReq++;   // drop responses still in flight
   lastChecked = new Date();
+  pricesAsOf = null;
   const msgEl = document.getElementById('offline-msg');
   if (msgEl) msgEl.textContent = msg || "The live odds feed can't be reached right now, so games, picks and arbitrage are not shown.";
   document.getElementById('offline-hint').textContent =
@@ -796,10 +875,12 @@ function showOffline(msg) {
   setFeedState('offline');
   renderOfflineEmpty();
 }
-function hideOffline() {
+// Called only after odds have actually loaded. A reachable server alone does
+// not make the feed "Live".
+function markOddsLoaded(stale) {
   backendOnline = true;
   lastChecked = new Date();
-  setFeedState('live');
+  setFeedState(stale ? 'stale' : 'live');
 }
 function renderOfflineEmpty() {
   // Feed-dependent sections are hidden while offline; clear them so nothing
@@ -815,8 +896,8 @@ async function pollHealth() {
   try {
     const res = await fetch(CONFIG.RAILWAY_URL + CONFIG.HEALTH_PATH, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (feedState !== 'live') renderSkeletons();
-    hideOffline();
+    if (feedState === 'offline') showConnecting();
+    backendOnline = true;
   } catch(e) {
     showOffline();
   }
@@ -831,21 +912,26 @@ async function fetchOdds(sport) {
   try {
     const res  = await fetch(url, { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    const raw  = Array.isArray(data) ? data : (data.games || data.data || []);
-    const games = raw.filter(validateGame);
+    const data  = await res.json();
+    const games = extractGames(data).filter(validateGame)
+      .sort((a, b) => new Date(a.commence_time) - new Date(b.commence_time));
     if (req !== oddsReq) return;
     allGamesCache = games;
-    hideOffline();
+    pricesAsOf = newestUpdate(games);
+    const stale = (data && data.stale === true) ||
+      (pricesAsOf != null && Date.now() - pricesAsOf.getTime() > CONFIG.STALE_AFTER_MS);
+    markOddsLoaded(stale);
     renderAll(games, currentSport);
-    document.getElementById('odds-meta').textContent = games.length + ' validated games · updated ' + fmtClock();
   } catch(e) {
     if (req !== oddsReq) return;
-    showOffline('The odds feed returned an error (' + (e.message || 'connection failed') + '), so games, picks and arbitrage are not shown.');
+    showOffline(e.message === 'unexpected format'
+      ? 'The odds feed answered in a format this page does not recognise, so games, picks and arbitrage are not shown.'
+      : 'The odds feed returned an error (' + (e.message || 'connection failed') + '), so games, picks and arbitrage are not shown.');
   }
 }
 
 // ─── PICKS FETCH ─────────────────────────────────────────────────────────────
+// picksStatus separates "the model returned nothing" from "the request failed".
 async function fetchPicks(sport) {
   const req = ++picksReq;
   const endpoints = CONFIG.PICKS_ENDPOINTS;
@@ -857,78 +943,90 @@ async function fetchPicks(sport) {
   }
   if (!toFetch.length) {
     allPicksCache = [];
+    picksStatus = 'ok';
     renderPicksGrid('picks-grid', sport, 'picks-meta');
     renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
-    document.getElementById('kpi-picks').textContent  = '0';
+    document.getElementById('kpi-picks').textContent  = '—';
     document.getElementById('badge-picks').style.display = 'none';
     return;
   }
-  try {
-    const results = await Promise.allSettled(
-      toFetch.map(({ sport: s, path }) =>
-        fetch(CONFIG.RAILWAY_URL + path + '?log=false', { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) })
-          .then(r => r.ok ? r.json() : null)
-          .then(data => {
-            if (!data) return [];
-            const raw = Array.isArray(data) ? data : (data.picks || []);
-            return raw.map(p => normalisePick(p, s));
-          })
-      )
-    );
-    if (req !== picksReq) return;
-    allPicksCache = results
-      .filter(r => r.status === 'fulfilled')
-      .flatMap(r => r.value || [])
-      .filter(p => p.tier !== 'low');
-    allPicksCache.sort((a, b) => Math.abs(b.ev || 0) - Math.abs(a.ev || 0));
-    renderPicksGrid('picks-grid', sport, 'picks-meta');
-    renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
-    const highCount = allPicksCache.filter(p => p.tier === 'high').length;
-    const badge = document.getElementById('badge-picks');
-    if (allPicksCache.length) { badge.textContent = allPicksCache.length; badge.style.display = ''; }
-    else { badge.style.display = 'none'; }
-    document.getElementById('kpi-picks').textContent  = highCount || allPicksCache.length || '0';
-  } catch(e) { /* best-effort */ }
+  const results = await Promise.allSettled(
+    toFetch.map(({ sport: s, path }) =>
+      fetch(CONFIG.RAILWAY_URL + path + '?log=false', { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(data => {
+          const raw = Array.isArray(data) ? data : (data && Array.isArray(data.picks) ? data.picks : null);
+          if (!raw) throw new Error('unexpected format');
+          const picks = raw.map(p => normalisePick(p || {}, s)).filter(p => p.matchup && p.bet);
+          if (raw.length && !picks.length) throw new Error('unexpected format');
+          return picks;
+        })
+    )
+  );
+  if (req !== picksReq) return;
+  const failed = results.filter(r => r.status !== 'fulfilled').length;
+  picksStatus = failed === results.length ? 'unavailable' : failed ? 'partial' : 'ok';
+  const rank = { high: 0, med: 1 };
+  allPicksCache = results
+    .filter(r => r.status === 'fulfilled')
+    .flatMap(r => r.value)
+    .filter(p => p.tier !== 'low')                                   // low confidence picks are not shown
+    .filter(p => !p.commenceTime || !hasStarted(p.commenceTime))     // pregame picks only
+    .sort((a, b) => rank[a.tier] - rank[b.tier] || (b.ev == null ? -Infinity : b.ev) - (a.ev == null ? -Infinity : a.ev));
+  renderPicksGrid('picks-grid', sport, 'picks-meta');
+  renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
+  const highCount = allPicksCache.filter(p => p.tier === 'high').length;
+  const badge = document.getElementById('badge-picks');
+  if (allPicksCache.length) { badge.textContent = allPicksCache.length; badge.style.display = ''; }
+  else { badge.style.display = 'none'; }
+  document.getElementById('kpi-picks').textContent = picksStatus === 'unavailable' ? '—' : String(highCount);
 }
 
 // ─── ARB FETCH ─────────────────────────────────────────────────────────────
+// arbStatus: ok | partial | auth (sign in required) | unavailable
 async function fetchArb(sport) {
-  const ARB_SPORTS = ['baseball_mlb', 'basketball_nba', 'basketball_wnba', 'icehockey_nhl', 'soccer_epl'];
+  const ARB_SPORTS = ['baseball_mlb', 'basketball_nba', 'basketball_wnba', 'americanfootball_nfl', 'icehockey_nhl', 'soccer_epl'];
   const sportsToFetch = (sport && sport !== 'all') ? [sport] : ARB_SPORTS;
   const req = ++arbReq;
 
-  try {
-    const results = await Promise.allSettled(
-      sportsToFetch.map(s =>
-        fetch('/api/arb?sport=' + s, {
-          signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS),
-          headers: { 'x-betintel-tier': 'pro' },
+  const results = await Promise.allSettled(
+    sportsToFetch.map(s =>
+      fetch('/api/arb?sport=' + s, { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) })
+        .then(r => {
+          if (r.status === 401 || r.status === 403) throw new Error('auth');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
         })
-          .then(r => r.ok ? r.json() : null)
-          .then(data => {
-            if (!data) return [];
-            return (data.opportunities || []).map(o => ({
-              ...o,
-              sport_key: data.sport || s,
-            }));
-          })
-      )
-    );
+        .then(data => {
+          if (!data || !Array.isArray(data.opportunities)) throw new Error('unexpected format');
+          return data.opportunities
+            .filter(o => o && num(o.arb_percent) != null && Array.isArray(o.legs) && o.legs.length >= 2)
+            .filter(o => !o.commence_time || !hasStarted(o.commence_time))   // pregame prices only
+            .map(o => ({ ...o, arb_percent: num(o.arb_percent), sport_key: data.sport || s }));
+        })
+    )
+  );
 
-    if (req !== arbReq) return;
-    allArbCache = results
-      .filter(r => r.status === 'fulfilled')
-      .flatMap(r => r.value || [])
-      .sort((a, b) => b.arb_percent - a.arb_percent);
+  if (req !== arbReq) return;
+  const rejected = results.filter(r => r.status !== 'fulfilled');
+  arbStatus = rejected.length === results.length
+    ? (rejected.some(r => r.reason && r.reason.message === 'auth') ? 'auth' : 'unavailable')
+    : rejected.length ? 'partial' : 'ok';
+  allArbCache = results
+    .filter(r => r.status === 'fulfilled')
+    .flatMap(r => r.value)
+    .sort((a, b) => b.arb_percent - a.arb_percent);
 
-    renderArbGrid(sport);
+  renderArbGrid(sport);
 
-    const badge = document.getElementById('badge-arb');
-    if (allArbCache.length) { badge.textContent = allArbCache.length; badge.style.display = ''; }
-    else { badge.style.display = 'none'; }
-    document.getElementById('kpi-arb').textContent     = allArbCache.length || '0';
-    document.getElementById('kpi-arb-sub').textContent = allArbCache.length ? 'Verified cross-book' : 'No verified opportunities';
-  } catch(e) { /* best-effort */ }
+  const badge = document.getElementById('badge-arb');
+  if (allArbCache.length) { badge.textContent = allArbCache.length; badge.style.display = ''; }
+  else { badge.style.display = 'none'; }
+  const down = arbStatus === 'auth' || arbStatus === 'unavailable';
+  document.getElementById('kpi-arb').textContent     = down ? '—' : String(allArbCache.length);
+  document.getElementById('kpi-arb-sub').textContent =
+    arbStatus === 'auth' ? 'Sign in required' : arbStatus === 'unavailable' ? 'Scan unavailable'
+      : allArbCache.length ? 'Cross-book price gaps' : 'None in the last scan';
 }
 
 // ─── NEWS FETCH ─────────────────────────────────────────────────────────────
@@ -941,22 +1039,28 @@ async function fetchNews(sport, team) {
   const params = new URLSearchParams({ sport: s, limit: '20' });
   if (t) params.set('team', t);
   const url = CONFIG.RAILWAY_URL + CONFIG.NEWS_PATH + '?' + params.toString();
+  const req = ++newsReq;
 
   try {
     const res  = await fetch(url, { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    newsCache  = data.articles || [];
+    if (req !== newsReq) return;
+    if (!data || !Array.isArray(data.articles)) throw new Error('unexpected format');
+    newsCache  = data.articles;
     renderNewsGrid();
     const matchedCount = newsCache.filter(a => a.matchedGame).length;
     if (meta) meta.textContent =
-      newsCache.length + ' articles' +
-      (matchedCount ? ' · ' + matchedCount + ' with live odds' : '') +
+      newsCache.length + ' article' + (newsCache.length !== 1 ? 's' : '') +
+      (matchedCount ? ' · ' + matchedCount + ' matched to a game' : '') +
       ' · updated ' + fmtClock();
     const badge = document.getElementById('badge-news');
     if (newsCache.length) { badge.textContent = newsCache.length; badge.style.display = ''; }
     else { badge.style.display = 'none'; }
   } catch(e) {
+    if (req !== newsReq) return;
+    newsCache = [];
+    document.getElementById('badge-news').style.display = 'none';
     if (meta) meta.textContent = 'News unavailable — ' + (e.message || 'connection failed');
     document.getElementById('news-grid').innerHTML =
       emptyState('newspaper', 'News unavailable', 'Headlines could not be loaded. Try again in a few minutes.',
@@ -979,37 +1083,37 @@ function renderNewsGrid() {
     const hasGame   = !!a.matchedGame;
     const game      = a.matchedGame || {};
     const imgHtml   = a.image
-      ? `<img class="news-card-img" src="${a.image}" alt="" loading="lazy" onerror="this.style.display='none'">`
+      ? `<img class="news-card-img" src="${esc(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'">`
       : '';
 
     let oddsHtml = '';
     if (hasGame && game.odds) {
       const home = game.odds.home != null ? fmtAmerican(game.odds.home) : null;
       const away = game.odds.away != null ? fmtAmerican(game.odds.away) : null;
-      const homeChip = home ? `<span class="news-odds-chip">${game.homeTeam?.split(' ').pop() || 'Home'} ${home}</span>` : '';
-      const awayChip = away ? `<span class="news-odds-chip">${game.awayTeam?.split(' ').pop() || 'Away'} ${away}</span>` : '';
+      const homeChip = home ? `<span class="news-odds-chip">${esc(game.homeTeam || 'Home')} ${home}</span>` : '';
+      const awayChip = away ? `<span class="news-odds-chip">${esc(game.awayTeam || 'Away')} ${away}</span>` : '';
       oddsHtml = `<div class="news-game-pill">
-        <span class="news-game-teams">${game.awayTeam || ''} @ ${game.homeTeam || ''}</span>
+        <span class="news-game-teams">${esc(game.awayTeam || '')} @ ${esc(game.homeTeam || '')}</span>
         <div class="news-game-odds">${awayChip}${homeChip}</div>
         <span class="news-bet-cta">Read article →</span>
       </div>`;
     } else if (hasGame) {
       oddsHtml = `<div class="news-game-pill">
-        <span class="news-game-teams">${game.awayTeam || ''} @ ${game.homeTeam || ''}</span>
+        <span class="news-game-teams">${esc(game.awayTeam || '')} @ ${esc(game.homeTeam || '')}</span>
         <span class="news-bet-cta" style="margin-left:auto;">Read article →</span>
       </div>`;
     }
 
-    return `<a class="news-card${hasGame ? ' has-game' : ''} animate-in" href="${a.url || '#'}" target="_blank" rel="noopener" style="animation-delay:${i * 30}ms">
+    return `<a class="news-card${hasGame ? ' has-game' : ''} animate-in" href="${/^https?:\/\//i.test(a.url || '') ? esc(a.url) : '#'}" target="_blank" rel="noopener" style="animation-delay:${i * 30}ms">
       ${imgHtml}
       <div class="news-card-body">
         <div class="news-card-meta">
-          <span class="news-source">${a.source || ''}</span>
+          <span class="news-source">${esc(a.source || '')}</span>
           <span class="news-time">${fmtRelTime(a.publishedAt)}</span>
           ${a.provider === 'gnews' ? '<span class="news-sport-chip">GNews</span>' : ''}
         </div>
-        <div class="news-title">${a.title || ''}</div>
-        ${a.description ? `<div class="news-desc">${a.description}</div>` : ''}
+        <div class="news-title">${esc(a.title || '')}</div>
+        ${a.description ? `<div class="news-desc">${esc(a.description)}</div>` : ''}
         ${oddsHtml}
       </div>
     </a>`;
@@ -1018,15 +1122,21 @@ function renderNewsGrid() {
 
 // ─── RENDER ALL ──────────────────────────────────────────────────────────────
 function renderAll(games, sport) {
-  const filtered = filterBySport(games, sport);
+  const filtered  = filterBySport(games, sport);
+  const sportMeta = sport && sport !== 'all' ? SPORT_META[sport] : null;
   renderOddsTable(filtered);
   updateSportCounts(games);
   updateHeroSub(games, sport);
   buildTicker(filtered);
-  document.getElementById('kpi-games').textContent  = games.length;
-  document.getElementById('kpi-games-d').textContent = todayLabel();
-  document.getElementById('kpi-fresh').textContent   = fmtClock();
-  document.getElementById('kpi-fresh-delta').textContent = 'Live — validated';
+  const started = filtered.filter(g => hasStarted(g.commence_time)).length;
+  document.getElementById('topbar-date').textContent = todayLabel();
+  document.getElementById('kpi-games').textContent   = filtered.length;
+  document.getElementById('kpi-games-d').textContent = todayLabel() + (sportMeta ? ' · ' + sportMeta.label : '');
+  document.getElementById('kpi-fresh').textContent   = fmtClock(pricesAsOf || lastChecked);
+  document.getElementById('kpi-fresh-delta').textContent = pricesAsOf ? 'Newest sportsbook price' : 'Last successful check';
+  document.getElementById('odds-meta').textContent =
+    filtered.length + ' game' + (filtered.length !== 1 ? 's' : '') + ' with odds' +
+    (started ? ' · ' + started + ' already started' : '') + ' · checked ' + fmtClock(lastChecked);
 }
 
 function updateHeroSub(games, sport) {
@@ -1034,8 +1144,8 @@ function updateHeroSub(games, sport) {
   const sportMeta = sport && sport !== 'all' ? SPORT_META[sport] : null;
   document.getElementById('hero-sub').textContent =
     relevant.length
-      ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' today' + (!sportMeta ? ' across all sports' : CONFIG.PICKS_ENDPOINTS[sport] ? ' · ' + sportMeta.label + ' model active' : ' · ' + sportMeta.label) + '.'
-      : 'No games scheduled for today.';
+      ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' with odds today' + (sportMeta ? ' · ' + sportMeta.label : ' across all sports') + '.'
+      : 'No games with odds in today\u2019s feed' + (sportMeta ? ' for ' + sportMeta.label : '') + '.';
 }
 
 function updateSportCounts(games) {
@@ -1056,66 +1166,62 @@ function buildTicker(games) {
   const wrap = document.getElementById('ticker-wrap');
   if (!games || !games.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
+  // Each price sits next to the team it belongs to.
+  const side = (g, team) => {
+    const q = bestQuote(quotes(g, 'h2h', team));
+    return `<span class="t-team">${esc(team)}</span>${q ? `<span class="t-odds">${fmtAmerican(q.price)}</span>` : ''}`;
+  };
   const items = games.map(g => {
-    const home = g.home_team || '';
-    const away = g.away_team || '';
-    const key  = g.sport_key || '';
-    const league = (SPORT_META[key] || {}).label || '';
-    const books = g.bookmakers || [];
-    let odds = '';
-    if (books[0]) {
-      const h2h = (books[0].markets || []).find(m => m.key === 'h2h');
-      if (h2h && h2h.outcomes && h2h.outcomes[0]) odds = fmtAmerican(h2h.outcomes[0].price);
-    }
-    return `<span class="ticker-item">${league ? `<span class="t-league">${league}</span>` : ''}<span class="t-team">${home}</span><span class="ticker-sep">vs</span><span class="t-team">${away}</span>${odds ? `<span class="t-odds"> ${odds}</span>` : ''}</span>`;
+    const league = leagueLabel(g);
+    return `<span class="ticker-item">${league ? `<span class="t-league">${esc(league)}</span>` : ''}${side(g, g.home_team)}<span class="ticker-sep">vs</span>${side(g, g.away_team)}</span>`;
   });
   document.getElementById('ticker-track').innerHTML = [...items, ...items].join('<span class="ticker-sep">&nbsp;•&nbsp;</span>');
 }
 
 // ─── ODDS TABLE ──────────────────────────────────────────────────────────────
+// Moneyline cells show the best price across every sportsbook in the feed,
+// with the book named under it. Spread is always the home team's line.
+function priceCell(q, extraClass) {
+  const cls = extraClass ? ' class="' + extraClass + '"' : '';
+  if (!q || q.price == null) return `<td${cls}><span class="odds-value">—</span></td>`;
+  return `<td${cls}><span class="odds-value ${q.price > 0 ? 'positive' : 'negative'}">${fmtAmerican(q.price)}</span><span class="cell-sub">${esc(q.book)}</span></td>`;
+}
+function lineCell(q, fmtPoint) {
+  if (!q) return '<td><span class="odds-value">—</span></td>';
+  const sub = (q.price != null ? fmtAmerican(q.price) + ' · ' : '') + esc(q.book);
+  return `<td><span class="odds-value">${fmtPoint(q.point)}</span><span class="cell-sub">${sub}</span></td>`;
+}
 function renderOddsTable(games) {
   const tbody = document.getElementById('odds-tbody');
+  const table = tbody.closest('table');
   if (!games || !games.length) {
-    tbody.innerHTML = '<tr><td colspan="9">' + emptyState('calendar-x', 'No games today', 'No validated games for this filter. Try a different sport.') + '</td></tr>';
+    table.classList.remove('has-draw');
+    tbody.innerHTML = '<tr><td colspan="8">' + emptyState('calendar-x', 'No games with odds', 'Today\u2019s feed has no games with odds for this filter. Try a different sport.') + '</td></tr>';
     refreshIcons();
     return;
   }
-  tbody.innerHTML = games.slice(0, 30).map((g, i) => {
-    const home  = g.home_team || 'Home';
-    const away  = g.away_team || 'Away';
-    const key   = g.sport_key || '';
-    const meta  = SPORT_META[key] || { label: g.sport_title || '' };
-    const books = g.bookmakers || [];
-    let homeOdds = '—', awayOdds = '—', spread = '—', total = '—', bestBook = '—', ev = '—', evClass = '';
-    if (books.length) {
-      const book = books[0];
-      const h2h  = (book.markets || []).find(m => m.key === 'h2h');
-      const sp   = (book.markets || []).find(m => m.key === 'spreads');
-      const tot  = (book.markets || []).find(m => m.key === 'totals');
-      bestBook = book.title || book.key || '—';
-      if (h2h && h2h.outcomes) {
-        const ho = h2h.outcomes.find(o => o.name === home);
-        const ao = h2h.outcomes.find(o => o.name === away);
-        if (ho) homeOdds = fmtAmerican(ho.price);
-        if (ao) awayOdds = fmtAmerican(ao.price);
-      }
-      if (sp  && sp.outcomes  && sp.outcomes[0])  spread = (sp.outcomes[0].point > 0 ? '+' : '') + sp.outcomes[0].point;
-      if (tot && tot.outcomes && tot.outcomes[0]) total  = 'O/U ' + tot.outcomes[0].point;
-      if (g.ev != null) { const n = parseFloat(g.ev); ev = (n > 0 ? '+' : '') + n.toFixed(1) + '% EV'; evClass = n > 0 ? 'positive' : 'negative'; }
-    }
-    const timeStr   = fmtGameTime(g.commence_time);
-    const homeClass = parseFloat(homeOdds) > 0 ? 'positive' : 'negative';
-    const awayClass = parseFloat(awayOdds) > 0 ? 'positive' : 'negative';
-    return `<tr class="animate-in" style="animation-delay:${i*25}ms">
-      <td>${meta.label ? `<span class="league-chip">${meta.label}</span>` : ''}</td>
-      <td><div class="matchup">${home} vs ${away}</div></td>
-      <td><span class="odds-value ${homeClass}">${homeOdds}</span></td>
-      <td><span class="odds-value ${awayClass}">${awayOdds}</span></td>
-      <td>${spread}</td>
-      <td>${total}</td>
-      <td><span class="book-logo">${bestBook}</span></td>
-      <td><span class="odds-value ${evClass}">${ev}</span></td>
-      <td><span class="time-chip">${timeStr}</span></td>
+  const hasDraw = games.some(g => quotes(g, 'h2h', 'Draw').length > 0);
+  table.classList.toggle('has-draw', hasDraw);
+  tbody.innerHTML = games.map((g, i) => {
+    const league = leagueLabel(g);
+    const home   = bestQuote(quotes(g, 'h2h', g.home_team));
+    const away   = bestQuote(quotes(g, 'h2h', g.away_team));
+    const draw   = bestQuote(quotes(g, 'h2h', 'Draw'));
+    const spread = linedQuote(quotes(g, 'spreads', g.home_team));
+    const total  = linedQuote(quotes(g, 'totals', 'Over'));
+    const started = hasStarted(g.commence_time);
+    const when = started
+      ? `<span class="status-chip">Started ${fmtGameTime(g.commence_time)}</span>`
+      : `<span class="time-chip">${fmtGameTime(g.commence_time)}</span>`;
+    return `<tr class="animate-in" style="animation-delay:${Math.min(i, 12) * 25}ms">
+      <td>${league ? `<span class="league-chip">${esc(league)}</span>` : ''}</td>
+      <td><div class="matchup">${esc(g.home_team)} vs ${esc(g.away_team)}</div></td>
+      ${priceCell(home)}
+      ${priceCell(away)}
+      ${priceCell(draw, 'draw-col')}
+      ${lineCell(spread, p => (p > 0 ? '+' : '') + p)}
+      ${lineCell(total, p => 'O ' + p)}
+      <td>${when}</td>
     </tr>`;
   }).join('');
 }
@@ -1126,41 +1232,50 @@ function renderPicksGrid(gridId, sport, metaId) {
   const meta   = document.getElementById(metaId);
   const picks  = filterBySport(allPicksCache, sport);
   const hasModel = !sport || sport === 'all' || !!CONFIG.PICKS_ENDPOINTS[sport];
+  const partial  = picksStatus === 'partial' ? ' · some models did not respond' : '';
   if (!picks.length) {
     const msg = !hasModel
-      ? emptyState('circle-slash', 'No model for ' + ((SPORT_META[sport] || {}).label || sport), 'The BetIntel model currently covers NBA, WNBA, and MLB. More sports coming soon.')
-      : emptyState('search', 'No picks yet', 'Sharp picks will appear here once today\'s validated games are loaded.');
+      ? emptyState('circle-slash', 'No model for ' + ((SPORT_META[sport] || {}).label || sport), 'The BetIntel model currently covers NBA, WNBA, and MLB.')
+      : picksStatus === 'unavailable'
+        ? emptyState('cloud-off', 'Picks unavailable', 'The picks service did not respond, so no picks can be shown. This is not the same as a day with no picks.')
+        : emptyState('search', 'No picks today', 'The model returned no high or medium confidence picks for this filter.');
     grid.innerHTML = msg;
     refreshIcons();
-    if (meta) meta.textContent = backendOnline ? (hasModel ? '0 picks for today' : 'Model not yet available') : 'Offline';
+    if (meta) meta.textContent = !backendOnline ? 'Offline' : !hasModel ? 'No model for this sport' : picksStatus === 'unavailable' ? 'Unavailable' : '0 picks for today' + partial;
     return;
   }
-  if (meta) meta.textContent = picks.length + ' picks · updated ' + fmtClock();
+  if (meta) meta.textContent = picks.length + ' pick' + (picks.length !== 1 ? 's' : '') + ' · checked ' + fmtClock() + partial;
   grid.innerHTML = picks.map((p, i) => {
     const tier       = p.tier || 'med';
-    const ev         = p.ev != null ? p.ev : null;
-    const evHtml     = ev != null ? `<span class="ev-chip ${ev > 0 ? 'pos' : 'neg'}">${ev > 0 ? '+' : ''}${ev.toFixed(2)}%</span>` : '';
-    const sigs       = Math.min(p.signals || 0, 5);
-    const dotsHtml   = Array.from({length:5}, (_,j) => `<span class="signal-dot${j < sigs ? ' lit' : ''}"></span>`).join('');
-    const verdictCls = (p.verdict || 'PASS').toLowerCase();
-    const moveHtml   = p.isHighMove ? '<span class="ev-chip pos">Sharp move</span>' : '';
-    return `<div class="pick-card tier-${tier} animate-in" style="animation-delay:${i*40}ms">
+    // modelEdge is the model probability minus the market's no-vig probability,
+    // in percentage points. It is not an expected return.
+    const gapText    = typeof p.modelEdge === 'string' ? p.modelEdge.replace('%', '') : (p.ev != null ? (p.ev > 0 ? '+' : '') + p.ev.toFixed(2) : null);
+    const evHtml     = gapText != null ? `<span class="ev-chip ${p.ev != null && p.ev > 0 ? 'pos' : 'neg'}">${esc(gapText)} pts vs market</span>` : '';
+    const verdictCls = String(p.verdict || 'PASS').toLowerCase().replace(/[^a-z]/g, '');
+    const moveHtml   = p.isHighMove ? '<span class="ev-chip neutral">Large line move</span>' : '';
+    const price      = p.priceAtEval != null ? fmtAmerican(p.priceAtEval) : null;
+    // Spread lines carry their sign; totals and other lines are shown as given.
+    const lineNum    = num(p.line);
+    const lineText   = lineNum != null && /spread|handicap|run ?line|puck ?line/i.test(p.market || '') && lineNum > 0 ? '+' + lineNum : p.line;
+    return `<div class="pick-card tier-${tier} animate-in" style="animation-delay:${Math.min(i, 12) * 40}ms">
       <div class="pick-header">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="pick-tier ${tier}">${p.confidence || tier.toUpperCase()}</span>
-          <span class="verdict-badge ${verdictCls}">${p.verdict || tier.toUpperCase()}</span>
+          <span class="pick-tier ${tier}">${esc(p.confidence || tier.toUpperCase())}</span>
+          <span class="verdict-badge ${verdictCls}">${esc(p.verdict || tier.toUpperCase())}</span>
         </div>
-        <span class="pick-sport-chip">${p.sportLabel || ''}</span>
+        <span class="pick-sport-chip">${esc(p.sportLabel || '')}</span>
       </div>
-      <div class="pick-matchup">${p.matchup || ''}</div>
-      <div class="pick-bet">${p.bet || ''}</div>
+      <div class="pick-matchup">${esc(p.matchup)}</div>
+      <div class="pick-bet">${esc(p.bet)}</div>
       <div class="pick-meta-row">
-        ${p.market    ? `<span class="pick-meta-item"><strong>MKT</strong> ${p.market}</span>` : ''}
-        ${p.line      ? `<span class="pick-meta-item"><strong>LINE</strong> ${p.line}</span>` : ''}
-        ${p.modelProb ? `<span class="pick-meta-item"><strong>MODEL</strong> ${p.modelProb}</span>` : ''}
+        ${p.market       ? `<span class="pick-meta-item"><strong>MKT</strong> ${esc(p.market)}</span>` : ''}
+        ${p.line != null ? `<span class="pick-meta-item"><strong>LINE</strong> ${esc(lineText)}</span>` : ''}
+        ${price          ? `<span class="pick-meta-item"><strong>PRICE</strong> ${price}</span>` : ''}
+        ${p.modelProb    ? `<span class="pick-meta-item"><strong>MODEL</strong> ${esc(p.modelProb)}</span>` : ''}
+        ${p.commenceTime ? `<span class="pick-meta-item"><strong>START</strong> ${fmtGameTime(p.commenceTime)}</span>` : ''}
       </div>
-      <div class="pick-ev">${evHtml}${moveHtml}<div class="pick-signal-bar">${dotsHtml}<span class="signal-label">${sigs}/5 signals</span></div></div>
-      ${p.reasoning ? `<div class="pick-reasoning">${p.reasoning}</div>` : ''}
+      ${evHtml || moveHtml ? `<div class="pick-ev">${evHtml}${moveHtml}</div>` : ''}
+      ${p.reasoning ? `<div class="pick-reasoning">${esc(p.reasoning)}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -1170,28 +1285,35 @@ function renderArbGrid(sport) {
   const grid = document.getElementById('arb-grid');
   const meta = document.getElementById('arb-meta');
   const arbs = filterBySport(allArbCache, sport);
+  const partial = arbStatus === 'partial' ? ' · some sports did not respond' : '';
   if (!arbs.length) {
-    grid.innerHTML = emptyState('search', 'No arb opportunities', 'Verified arbitrage opportunities will appear here when the scanner finds them.');
+    grid.innerHTML =
+      arbStatus === 'auth'
+        ? emptyState('lock', 'Sign in required', 'The arbitrage scan needs a signed in Pro account. This page has no sign in yet, so no results can be shown.')
+      : arbStatus === 'unavailable'
+        ? emptyState('cloud-off', 'Arbitrage scan unavailable', 'The scan did not respond, so no results can be shown. This is not the same as finding nothing.')
+        : emptyState('search', 'No price gaps found', 'The last scan found no cross-book price gaps for this filter.');
     refreshIcons();
-    if (meta) meta.textContent = backendOnline ? 'No verified opportunities right now' : 'Offline';
+    if (meta) meta.textContent = !backendOnline ? 'Offline' : arbStatus === 'auth' ? 'Sign in required' : arbStatus === 'unavailable' ? 'Unavailable' : 'None in the last scan' + partial;
     return;
   }
-  if (meta) meta.textContent = arbs.length + ' verified opportunities · updated ' + fmtClock();
+  if (meta) meta.textContent = arbs.length + ' price gap' + (arbs.length !== 1 ? 's' : '') + ' · checked ' + fmtClock() + partial + ' · prices can change before a bet is placed';
   grid.innerHTML = arbs.map((a, i) => {
     const sportKey  = a.sport_key || '';
     const sportMeta = SPORT_META[sportKey] || {};
     const sportChip = sportMeta.label || sportKey.split('_').pop().toUpperCase();
     const matchup   = (a.home_team && a.away_team) ? a.away_team + ' @ ' + a.home_team : (a.home_team || a.away_team || '—');
-    const profit    = a.arb_percent != null ? '+' + a.arb_percent.toFixed(2) + '%' : '—';
-    const legsHtml  = (a.legs || []).map(l =>
+    // arb_percent is 100 × (1 − sum of implied probabilities), a quoted gap, not a return.
+    const gap       = (a.arb_percent > 0 ? '+' : '') + a.arb_percent.toFixed(2) + '%';
+    const legsHtml  = a.legs.map(l =>
       `<div class="arb-leg">
-        <span class="arb-leg-label">${l.team || ''} <span class="arb-leg-book">${l.book || ''}</span></span>
+        <span class="arb-leg-label">${esc(l.team || '')} <span class="arb-leg-book">${esc(l.book || '')}</span></span>
         <span class="arb-leg-odds">${fmtAmerican(l.price)}</span>
       </div>`
     ).join('');
-    return `<div class="arb-card animate-in" style="animation-delay:${i*40}ms">
-      <div class="arb-header"><span class="arb-profit">${profit}</span><span class="arb-sport-chip">${sportChip}</span></div>
-      <div class="arb-matchup">${matchup}</div>
+    return `<div class="arb-card animate-in" style="animation-delay:${Math.min(i, 12) * 40}ms">
+      <div class="arb-header"><span class="arb-profit">${gap}<span class="arb-profit-label"> implied gap</span></span><span class="arb-sport-chip">${esc(sportChip)}</span></div>
+      <div class="arb-matchup">${esc(matchup)}${a.commence_time ? ` <span class="cell-sub">${fmtGameTime(a.commence_time)}</span>` : ''}</div>
       <div class="arb-legs">${legsHtml}</div>
     </div>`;
   }).join('');
@@ -1312,8 +1434,7 @@ async function setSport(sport) {
     t.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   if (!backendOnline) return;
-  renderOddsTable(filterBySport(allGamesCache, sport));
-  updateHeroSub(allGamesCache, sport);
+  renderAll(allGamesCache, sport);
   await Promise.all([fetchPicks(sport), fetchArb(sport)]);
 }
 document.querySelectorAll('.sport-tile[data-sport]').forEach(tile =>
@@ -1327,7 +1448,7 @@ function setBusy(on) {
   refreshBtn.setAttribute('aria-busy', on ? 'true' : 'false');
   retryBtn.disabled = on;
 }
-refreshBtn.addEventListener('click', () => init());
+refreshBtn.addEventListener('click', () => { init(); if (currentView === 'news') fetchNews(newsSport, newsTeam); });
 retryBtn.addEventListener('click', () => init());
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
