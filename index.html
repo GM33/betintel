@@ -478,7 +478,7 @@
       <div class="offline-copy">
         <h2>Live feed is offline</h2>
         <p id="offline-msg">The live odds feed can't be reached right now, so games, picks and arbitrage are not shown.</p>
-        <p class="offline-hint" id="offline-hint">Retrying automatically every 30 seconds.</p>
+        <p class="offline-hint" id="offline-hint">Retrying automatically every 5 minutes.</p>
       </div>
       <button type="button" class="btn btn-secondary" id="btn-retry"><i data-lucide="refresh-cw"></i> Retry now</button>
     </div>
@@ -607,7 +607,10 @@ const CONFIG = {
   ODDS_PATH:         '/api/odds',
   ARB_PATH:          '/api/arb',
   NEWS_PATH:         '/api/news',
-  POLL_INTERVAL_MS:  30000,
+  // Every refresh of /api/odds can spend odds provider credits (up to 18 per
+  // refresh: 6 sports x 3 markets), so the page refreshes every 5 minutes and
+  // only while the tab is visible. Lower this and provider usage rises in step.
+  POLL_INTERVAL_MS:  5 * 60 * 1000,
   FETCH_TIMEOUT_MS:  10000,
   NEWS_REFRESH_MS:   300000, // 5 min
   STALE_AFTER_MS:    30 * 60 * 1000, // prices older than this are labelled Delayed
@@ -894,7 +897,7 @@ function showOffline(msg) {
   const msgEl = document.getElementById('offline-msg');
   if (msgEl) msgEl.textContent = msg || "The live odds feed can't be reached right now, so games, picks and arbitrage are not shown.";
   document.getElementById('offline-hint').textContent =
-    'Retrying automatically every 30 seconds. Last checked ' + fmtClock(lastChecked) + '.';
+    'Retrying automatically every ' + pollEveryText() + '. Last checked ' + fmtClock(lastChecked) + '.';
   document.getElementById('hero-sub').textContent = 'The live feed is offline. Games load automatically when it reconnects.';
   setFeedState('offline');
   renderOfflineEmpty();
@@ -906,6 +909,14 @@ function renderOfflineEmpty() {
   ['kpi-games', 'kpi-picks', 'kpi-arb', 'kpi-fresh'].forEach(id => { document.getElementById(id).textContent = '—'; });
   ['badge-picks', 'badge-arb'].forEach(id => { document.getElementById(id).style.display = 'none'; });
   document.getElementById('ticker-wrap').style.display = 'none';
+}
+
+// How often the page refreshes, in words, from the one config value.
+function pollEveryText(short) {
+  const ms = CONFIG.POLL_INTERVAL_MS;
+  if (ms < 60000) { const sec = Math.round(ms / 1000); return sec + (short ? ' sec' : ' second' + (sec !== 1 ? 's' : '')); }
+  const min = Math.round(ms / 60000);
+  return min + (short ? ' min' : ' minute' + (min !== 1 ? 's' : ''));
 }
 
 // ─── HEALTH POLL ────────────────────────────────────────────────────────────
@@ -1185,6 +1196,7 @@ function renderAll(games, sport) {
   document.getElementById('odds-meta').textContent =
     filtered.length + ' game' + (filtered.length !== 1 ? 's' : '') + ' with odds' +
     (started ? ' · ' + started + ' already started' : '') + ' · checked ' + fmtClock(lastChecked) +
+    ' · refreshes every ' + pollEveryText(true) +
     (missing.length ? ' · odds unavailable for ' + missing.join(', ') : '');
 }
 
@@ -1521,9 +1533,11 @@ retryBtn.addEventListener('click', () => init());
 async function init() {
   if (initRunning) return;
   initRunning = true;
+  lastInitAt = Date.now();
+  scheduleNextPoll();   // any refresh, manual or automatic, restarts the wait
   setBusy(true);
   // Skeletons only on the first load. Later polls refresh in place so the
-  // page does not blank every 30 seconds.
+  // page does not blank on every refresh.
   if (!hasLoadedOnce && feedState !== 'offline') showConnecting();
   try {
     await pollHealth();
@@ -1541,8 +1555,21 @@ async function init() {
   }
 }
 
+// ─── AUTO REFRESH ────────────────────────────────────────────────────────────
+// One timer, restarted by every refresh, so a manual refresh or a return to
+// the tab never stacks a second automatic refresh right behind it. A hidden
+// tab does not refresh at all; it catches up once when it is shown again.
+let lastInitAt = 0;
+let pollTimer  = null;
+function scheduleNextPoll() {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(() => { if (!document.hidden) init(); }, CONFIG.POLL_INTERVAL_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastInitAt >= CONFIG.POLL_INTERVAL_MS) init();
+});
+
 init();
-setInterval(init, CONFIG.POLL_INTERVAL_MS);
 // Refresh news every 5 min if News tab is active
 setInterval(() => { if (currentView === 'news') fetchNews(newsSport, newsTeam); }, CONFIG.NEWS_REFRESH_MS);
 

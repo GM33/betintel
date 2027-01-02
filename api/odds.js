@@ -15,14 +15,27 @@ const ALL_SPORTS = [
   'soccer_epl',
 ];
 
+// ---- Cache windows ----
+// Every uncached refresh spends odds provider credits (markets x regions per
+// sport), so prices are reused for CACHE_TTL_SECONDS before the provider is
+// asked again. The page refreshes every 5 minutes; 4 minutes here means each
+// page refresh still gets new prices. Both values can be set per environment.
+const CACHE_TTL_SECONDS = Number(process.env.ODDS_CACHE_TTL_SECONDS || 240);
+// How long the last good prices may be served, flagged stale, when the
+// provider fails. Never shorter than the cache window.
+const STALE_WINDOW_SECONDS = Math.max(Number(process.env.ODDS_STALE_WINDOW_SECONDS || 900), CACHE_TTL_SECONDS);
+// Short on purpose: a long stale-while-revalidate would hand each page refresh
+// the previous refresh's prices while still spending the credits.
+const EDGE_SWR_SECONDS = 30;
+const EDGE_CACHE_HEADER = `s-maxage=${CACHE_TTL_SECONDS}, stale-while-revalidate=${EDGE_SWR_SECONDS}`;
+
 // ---- Lightweight in-process cache (fallback when Redis is unavailable) ----
 const inMemCache = new Map();
-const IN_MEM_TTL_MS = 20000;
 
 function inMemGet(key) {
   const entry = inMemCache.get(key);
   if (!entry) return null;
-  if (Date.now() - entry.ts > IN_MEM_TTL_MS * 3) {
+  if (Date.now() - entry.ts > STALE_WINDOW_SECONDS * 1000) {
     inMemCache.delete(key);
     return null;
   }
@@ -51,9 +64,6 @@ async function getRedisClient() {
     return null;
   }
 }
-
-const CACHE_TTL_SECONDS = Number(process.env.ODDS_CACHE_TTL_SECONDS || 20);
-const STALE_WINDOW_SECONDS = Number(process.env.ODDS_STALE_WINDOW_SECONDS || 120);
 
 async function cacheGet(key) {
   try {
@@ -130,17 +140,21 @@ module.exports = async function handler(req, res) {
       const results = await Promise.all(ALL_SPORTS.map((s) => fetchSingleSport(s, markets)));
       const allEvents = results.flatMap((r) => (r.events || []));
       const quota = results.find((r) => r.quota)?.quota || getRateLimitState();
-      res.setHeader('Cache-Control', `s-maxage=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_WINDOW_SECONDS}`);
+      // A total failure is not worth holding for the full window: keep it
+      // brief so the page recovers soon after the provider does.
+      const allFailed = results.every((r) => r.dataSource === 'error');
+      res.setHeader('Cache-Control', allFailed ? 's-maxage=20' : EDGE_CACHE_HEADER);
       res.setHeader('X-BetIntel-Source', 'multi-live');
       return res.status(200).json({
         sport: 'all',
         markets,
         events: allEvents,
-        perSport: results.map((r) => ({ sport: r.sport, count: (r.events || []).length, dataSource: r.dataSource })),
+        perSport: results.map((r) => ({ sport: r.sport, count: (r.events || []).length, dataSource: r.dataSource, stale: r.stale === true })),
         quota,
         cachedAt: new Date().toISOString(),
         dataSource: 'live',
-        stale: false,
+        // True when any sport is showing last good prices after a provider failure.
+        stale: results.some((r) => r.stale === true),
       });
     } catch (err) {
       console.error('[api/odds] multi-sport error:', err.message);
@@ -166,7 +180,7 @@ module.exports = async function handler(req, res) {
       return res.status(status).json({ error: 'Odds provider unavailable', code: payload.errorCode, dataSource: 'none' });
     }
     const sourceHeader = payload.stale ? 'cache-stale' : payload.dataSource === 'cache' ? 'cache-hot' : 'live';
-    res.setHeader('Cache-Control', `s-maxage=${CACHE_TTL_SECONDS}, stale-while-revalidate=${STALE_WINDOW_SECONDS}`);
+    res.setHeader('Cache-Control', EDGE_CACHE_HEADER);
     res.setHeader('X-BetIntel-Source', sourceHeader);
     return res.status(200).json(payload);
   } catch (err) {
