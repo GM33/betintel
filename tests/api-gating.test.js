@@ -19,13 +19,13 @@ const odds = { isAllowedSport: () => true, fetchOdds: async () => ({ ok: true, d
 const load = Module._load;
 Module._load = function (request, ...rest) {
   if (request === '@supabase/supabase-js') return supabase;
-  if (request === './_lib/odds') return odds;
+  if (request === '../odds') return odds;
   return load.call(this, request, ...rest);
 };
 global.fetch = async () => ({ ok: true, json: async () => ({ props: Array.from({ length: 20 }, (_, i) => i) }) });
 
-const props = require('../api/props');
-const arb = require('../api/arb');
+const props = require('../api/_lib/handlers/props');
+const arb = require('../api/_lib/handlers/arb');
 
 async function call(handler, { query = {}, token } = {}) {
   const res = {
