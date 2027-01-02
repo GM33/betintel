@@ -6,6 +6,16 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#131311" id="meta-theme-color" />
   <title>Today's Games · BetIntel</title>
+  <meta name="description" content="BetIntel shows today's sports odds, price gaps when available, props availability, and sports news. Model picks are currently switched off." />
+  <link rel="canonical" href="https://betintel.bet/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BetIntel" />
+  <meta property="og:title" content="BetIntel · Today's Games" />
+  <meta property="og:description" content="Today's sports odds and news, with honest availability states. Model picks are currently switched off." />
+  <meta property="og:url" content="https://betintel.bet/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="BetIntel · Today's Games" />
+  <meta name="twitter:description" content="Today's sports odds and news, with honest availability states." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300..700;1,300..400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -23,7 +33,7 @@
       --color-bg:#f4f3f0;--color-surface:#f8f7f4;--color-surface-2:#fafaf8;
       --color-surface-offset:#edeae5;--color-surface-dynamic:#e4e2dc;
       --color-divider:#dad7d2;--color-border:#ccc9c3;
-      --color-text:#1a1812;--color-text-muted:#5f5e5a;--color-text-faint:#6b6a66;
+      --color-text:#1a1812;--color-text-muted:#5f5e5a;--color-text-faint:#55534f;
       --color-text-inverse:#f4f3f0;
       --color-primary:#00757a;--color-primary-text:#00696e;--color-primary-hover:#005a5f;--color-primary-active:#003e42;--color-primary-hl:#c8dcda;
       --color-success:#2f6a16;--color-success-hl:#d0dfca;
@@ -44,7 +54,7 @@
       --color-bg:#0d0d0c;--color-surface:#131311;--color-surface-2:#181715;
       --color-surface-offset:#1c1b19;--color-surface-dynamic:#212019;
       --color-divider:#272523;--color-border:#2e2c2a;
-      --color-text:#d0cfcd;--color-text-muted:#9c9b98;--color-text-faint:#8a8987;
+      --color-text:#d0cfcd;--color-text-muted:#9c9b98;--color-text-faint:#a8a7a4;
       --color-text-inverse:#0d0d0c;
       --color-primary:#3d9ea8;--color-primary-text:#4fb0ba;--color-primary-hover:#1e8592;--color-primary-active:#106672;--color-primary-hl:#1a3639;
       --color-success:#5daa35;--color-success-hl:#1e3016;
@@ -193,8 +203,8 @@
     .news-card-img{width:100%;height:160px;object-fit:cover;background:var(--color-surface-offset);}
     .news-card-body{padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-2);flex:1;}
     .news-card-meta{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;}
-    .news-source{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-faint);}
-    .news-time{font-size:11px;color:var(--color-text-faint);}
+    .news-source{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-muted);}
+    .news-time{font-size:11px;color:var(--color-text-muted);}
     .news-sport-chip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:var(--radius-full);background:var(--color-surface-offset);color:var(--color-text-muted);text-transform:uppercase;}
     .news-title{font-size:var(--text-sm);font-weight:700;color:var(--color-text);line-height:1.4;}
     .news-desc{font-size:var(--text-xs);color:var(--color-text-muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
@@ -288,7 +298,7 @@
     .odds-table thead th:nth-child(n+3){text-align:right;}
     .odds-table td:nth-child(2){text-align:left;min-width:220px;}
     .kpi-strip{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));}
-    .arb-leg-book{color:var(--color-text-faint);font-size:11px;}
+    .arb-leg-book{color:var(--color-text-muted);font-size:11px;}
     .news-card.has-game{border:1px solid var(--color-primary);}
 
     .empty-state{padding:var(--space-12) var(--space-6);}
@@ -366,6 +376,32 @@
     .arb-profit-label{font-size:11px;font-weight:600;letter-spacing:0;color:var(--color-text-muted);}
     .feed-status[data-state="stale"]{color:var(--color-warning);border-color:var(--color-warning);}
     .feed-status[data-state="stale"] .feed-dot{background:var(--color-warning);}
+    /* site audit fixes */
+    .nav-status{margin-left:auto;font-size:11px;font-weight:700;padding:1px 6px;border-radius:var(--radius-full);background:var(--color-surface-offset);color:var(--color-text-muted);white-space:nowrap;}
+    .nav-item[aria-disabled="true"]{opacity:.78;}
+    .site-footer{border-top:1px solid var(--color-divider);background:var(--color-surface);padding:var(--space-6);color:var(--color-text-muted);font-size:var(--text-xs);line-height:1.6;}
+    .footer-links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-3);}
+    .footer-links a{font-weight:600;color:var(--color-primary-text);text-decoration:underline;text-underline-offset:2px;}
+    .info-page{max-width:760px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);line-height:1.65;color:var(--color-text-muted);}
+    .info-page h2{color:var(--color-text);font-size:var(--text-lg);font-weight:700;}
+    .info-page strong{color:var(--color-text);}
+    .matchup-btn{text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;}
+    .matchup-btn:hover .matchup{color:var(--color-primary-text);text-decoration:underline;text-underline-offset:2px;}
+    .game-dialog{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-text);padding:0;max-width:min(640px,calc(100vw - 32px));width:100%;box-shadow:var(--shadow-lg);}
+    .game-dialog::backdrop{background:rgba(0,0,0,.55);}
+    .game-dialog-body{padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-3);line-height:1.55;}
+    .game-dialog-body h2{font-size:var(--text-lg);font-weight:700;}
+    .detail-grid{display:grid;grid-template-columns:1fr auto;gap:var(--space-2) var(--space-4);}
+    .detail-grid dt{color:var(--color-text-muted);} .detail-grid dd{font-weight:700;text-align:right;}
+    .odds-table{min-width:820px;}
+    @media(max-width:480px){
+      #page-body{padding-left:var(--space-3);padding-right:var(--space-3);}
+      .kpi-strip{grid-template-columns:1fr;}
+      .odds-table{min-width:760px;}
+      .odds-table td:nth-child(2){min-width:180px;}
+      .site-footer{padding:var(--space-5) var(--space-4) calc(84px + env(safe-area-inset-bottom));}
+      .hero-headline{font-size:2rem;}
+    }
   </style>
 </head>
 <body>
@@ -391,14 +427,16 @@
     </a>
     <a class="nav-item" href="#/picks" data-view="picks">
       <i data-lucide="star"></i> Sharp Picks
+      <span class="nav-status" id="nav-picks-status">Off</span>
       <span class="badge" id="badge-picks" style="display:none"></span>
     </a>
     <a class="nav-item" href="#/props" data-view="props">
       <i data-lucide="zap"></i> Props
-      <span class="badge" id="badge-props" style="display:none">MLB</span>
+      <span class="nav-status" id="nav-props-status">Check</span>
     </a>
     <a class="nav-item" href="#/arb" data-view="arb">
       <i data-lucide="git-branch"></i> Arb Finder
+      <span class="nav-status" id="nav-arb-status">Check</span>
       <span class="badge" id="badge-arb" style="display:none"></span>
     </a>
     <div class="nav-section-label">Tools</div>
@@ -407,17 +445,17 @@
       <span class="badge" id="badge-news" style="display:none"></span>
     </a>
     <div class="nav-section-label">Not yet available</div>
-    <a class="nav-item" href="#/lineshop" data-view="lineshop">
-      <i data-lucide="trending-up"></i> Line Shopping
+    <a class="nav-item" href="#/lineshop" data-view="lineshop" aria-disabled="true">
+      <i data-lucide="trending-up"></i> Line Shopping <span class="nav-status">Soon</span>
     </a>
-    <a class="nav-item" href="#/parlay" data-view="parlay">
-      <i data-lucide="layers"></i> Parlay Builder
+    <a class="nav-item" href="#/parlay" data-view="parlay" aria-disabled="true">
+      <i data-lucide="layers"></i> Parlay Builder <span class="nav-status">Soon</span>
     </a>
-    <a class="nav-item" href="#/tracker" data-view="tracker">
-      <i data-lucide="bar-chart-2"></i> Model Tracker
+    <a class="nav-item" href="#/tracker" data-view="tracker" aria-disabled="true">
+      <i data-lucide="bar-chart-2"></i> Model Tracker <span class="nav-status">Soon</span>
     </a>
-    <a class="nav-item" href="#/settings" data-view="settings">
-      <i data-lucide="settings"></i> Settings
+    <a class="nav-item" href="#/settings" data-view="settings" aria-disabled="true">
+      <i data-lucide="settings"></i> Settings <span class="nav-status">Soon</span>
     </a>
   </nav>
 </aside>
@@ -446,12 +484,12 @@
   <section class="hero-banner" aria-labelledby="hero-headline">
     <div class="hero-bg-glow"></div>
     <div class="hero-text">
-      <h2 class="hero-headline" id="hero-headline">Beat the line.<br>Back the edge.</h2>
+      <h2 class="hero-headline" id="hero-headline">Today's odds,<br>shown plainly.</h2>
       <p class="hero-sub" id="hero-sub">Loading today's odds…</p>
     </div>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#/picks"><i data-lucide="star"></i> View Sharp Picks</a>
-      <a class="btn btn-ghost" href="#/arb"><i data-lucide="git-branch"></i> Open Arb Finder</a>
+      <a class="btn btn-primary" href="#/dashboard"><i data-lucide="layout-dashboard"></i> View Today's Lines</a>
+      <a class="btn btn-ghost" href="#/news"><i data-lucide="newspaper"></i> Read Sports News</a>
     </div>
   </section>
 
@@ -468,9 +506,9 @@
   <main id="page-body" tabindex="-1">
     <div class="kpi-strip feed-only" id="kpi-strip">
       <div class="kpi-card"><div class="kpi-label">Today's Games</div><div class="kpi-value" id="kpi-games">—</div><div class="kpi-sub" id="kpi-games-d"></div></div>
-      <div class="kpi-card"><div class="kpi-label">Top Picks Today</div><div class="kpi-value" id="kpi-picks">—</div><div class="kpi-sub" id="kpi-picks-sub">High-confidence only</div></div>
+      <div class="kpi-card"><div class="kpi-label">Model Picks</div><div class="kpi-value" id="kpi-picks">—</div><div class="kpi-sub" id="kpi-picks-sub">Switched off</div></div>
       <div class="kpi-card"><div class="kpi-label">Arb Opportunities</div><div class="kpi-value" id="kpi-arb">—</div><div class="kpi-sub" id="kpi-arb-sub"></div></div>
-      <div class="kpi-card"><div class="kpi-label">Last Update</div><div class="kpi-value" id="kpi-fresh">—</div><div class="kpi-sub" id="kpi-fresh-delta"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Last Check</div><div class="kpi-value" id="kpi-fresh">—</div><div class="kpi-sub" id="kpi-fresh-delta"></div></div>
     </div>
 
     <div id="offline-banner" class="offline-banner" role="status" style="display:none">
@@ -484,14 +522,16 @@
     </div>
 
     <section id="view-dashboard" class="feed-only">
+      <div id="dashboard-picks-section">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Top Picks of the Day</h2>
+          <h2 class="section-title">Model Picks</h2>
           <div class="section-meta" id="picks-meta"></div>
         </div>
       </div>
       <div class="picks-grid" id="picks-grid"></div>
 
+      </div>
       <div class="section-header" style="margin-top:var(--space-2)">
         <div>
           <h2 class="section-title">Today's Lines</h2>
@@ -502,8 +542,8 @@
         <table class="odds-table" aria-label="Today's odds">
           <thead><tr>
             <th scope="col">League</th><th scope="col">Matchup</th><th scope="col">Best home</th><th scope="col">Best away</th>
-            <th scope="col" class="draw-col">Best draw</th><th scope="col">Home spread</th><th scope="col">Total</th>
-            <th scope="col">Start</th>
+            <th scope="col" class="draw-col">Best draw</th><th scope="col">Home spread</th><th scope="col">Away spread</th>
+            <th scope="col">Over</th><th scope="col">Under</th><th scope="col">Start</th>
           </tr></thead>
           <tbody id="odds-tbody"></tbody>
         </table>
@@ -522,7 +562,7 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">MLB Pitcher Props</h2>
-          <div class="section-meta" id="props-meta">Strikeout props · Edge-scored · Updated every 5 min</div>
+          <div class="section-meta" id="props-meta">MLB strikeout props · availability checked on load</div>
         </div>
         <div class="filter-bar" id="props-market-filter">
           <button class="filter-chip active" data-market="strikeouts">K Props</button>
@@ -582,10 +622,34 @@
       <div class="empty-state"><div class="empty-state-icon"><i data-lucide="bar-chart-2"></i></div><h2 class="section-title">Model Tracker</h2><p>Model validation results are not published here yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
     </section>
     <section id="view-settings" style="display:none">
-      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="settings"></i></div><h2 class="section-title">Settings</h2><p>Preferences, notifications, and account management. Not available yet.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
+      <div class="empty-state"><div class="empty-state-icon"><i data-lucide="settings"></i></div><h2 class="section-title">Settings</h2><p>Theme can be changed now. Odds are shown in American format. Account preferences and notifications are not available yet.</p><button type="button" class="btn btn-secondary" data-theme-toggle>Switch theme</button><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div>
     </section>
+    <section id="view-terms" style="display:none"><div class="info-page"><h2>Terms</h2><p><strong>Draft for owner review.</strong> BetIntel is an information site. Odds, props, and price gaps can change or disappear before any bet is placed, and nothing here is a guarantee of an outcome or profit.</p><p>Model picks are currently switched off. Do not rely on stale prices. Check the sportsbook price, rules, and your local law before acting.</p><p>Final terms, operator identity, and jurisdiction language still need owner and legal review before launch.</p></div></section>
+    <section id="view-privacy" style="display:none"><div class="info-page"><h2>Privacy</h2><p><strong>Draft for owner review.</strong> This page does not currently offer public sign-in or checkout. Theme preference may be stored in your browser.</p><p>News and odds requests are made to this site's own services. The page also loads fonts from Google Fonts (fonts.googleapis.com and fonts.gstatic.com), so your browser makes third-party requests to Google for font files; those requests can expose your IP address and browser details to Google. Final privacy terms, data retention, analytics, and contact details still need owner review before launch.</p></div></section>
+    <section id="view-responsible" style="display:none"><div class="info-page"><h2>Responsible Gambling</h2><p>Gambling involves risk and can cause harm. Never bet money you cannot afford to lose, chase losses, or treat odds information as a guarantee.</p><p>If gambling stops being fun, take a break and seek help. In the U.S., call or text <strong>1-800-GAMBLER</strong> for confidential support. Check age and legal requirements where you live.</p></div></section>
+    <section id="view-about" style="display:none"><div class="info-page"><h2>About BetIntel</h2><p>BetIntel brings together today's odds, sports news, props availability, and cross-book price gaps when those services respond.</p><p>Model picks are switched off while pricing is checked. Unavailable features are labelled unavailable rather than presented as live.</p></div></section>
+    <section id="view-contact" style="display:none"><div class="info-page"><h2>Contact</h2><p>A public contact channel has not been published yet. This is a launch blocker to resolve before paid or public promotion.</p></div></section>
+    <section id="view-pricing" style="display:none"><div class="info-page"><h2>Pricing</h2><p>Pricing is not published and checkout is not available on this site right now. No payment is requested here.</p><p>Any future paid tier, price, trial, refund, and cancellation terms must be published before checkout is enabled.</p></div></section>
+    <section id="view-login" style="display:none"><div class="info-page"><h2>Sign In</h2><p>Public sign-in is not available yet. Features that need an account are labelled unavailable instead of asking for credentials here.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div></section>
+    <section id="view-notfound" style="display:none"><div class="empty-state"><div class="empty-state-icon"><i data-lucide="circle-slash"></i></div><h2 class="section-title">Page not found</h2><p>That BetIntel link does not match a known page.</p><a class="btn btn-secondary" href="#/dashboard">Back to Dashboard</a></div></section>
   </main>
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Legal and company">
+      <a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/responsible">Responsible Gambling</a>
+      <a href="#/about">About</a><a href="#/contact">Contact</a><a href="#/pricing">Pricing</a><a href="#/login">Sign In</a>
+    </nav>
+    <p>BetIntel is for information only. Odds can change, unavailable features are labelled as unavailable, and model picks are currently switched off. Gambling involves risk; check local law and age requirements. U.S. help: 1-800-GAMBLER.</p>
+    <p>Licensing, affiliate, operator, and contact disclosures are draft placeholders pending owner review. No checkout is offered here right now.</p>
+  </footer>
 </div>
+
+<dialog class="game-dialog" id="game-dialog" aria-labelledby="game-dialog-title">
+  <div class="game-dialog-body">
+    <h2 id="game-dialog-title">Game details</h2>
+    <div id="game-dialog-content"></div>
+    <button type="button" class="btn btn-secondary" id="game-dialog-close">Close</button>
+  </div>
+</dialog>
 
 <nav class="tabbar" id="tabbar" aria-label="Primary">
   <a class="tab-item active" href="#/dashboard" data-view="dashboard" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
@@ -672,7 +736,7 @@ function fmtGameTime(ts) {
   if (!ts) return '—';
   const d = new Date(ts);
   if (isNaN(d)) return '—';
-  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 }
 function fmtRelTime(ts) {
   if (!ts) return '';
@@ -796,7 +860,7 @@ function filterBySport(items, sport) {
   return items.filter(i => (i.sport_key || i.sportKey || i.sport || '') === sport);
 }
 function fmtClock(d) {
-  return (d || new Date()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return (d || new Date()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 }
 function refreshIcons() {
   if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -832,7 +896,7 @@ function normalisePick(p, sportKey) {
 // ─── THEME ─────────────────────────────────────────────────────────────────
 (function(){
   const root = document.documentElement;
-  const btn  = document.querySelector('[data-theme-toggle]');
+  const btns = document.querySelectorAll('[data-theme-toggle]'); const btn = btns[0];
   const meta = document.getElementById('meta-theme-color');
   let theme  = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   const MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -846,11 +910,11 @@ function normalisePick(p, sportKey) {
     }
   }
   apply();
-  if (btn) btn.addEventListener('click', () => {
+  btns.forEach(b => b.addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('bi_theme', theme); } catch(e) {}
     apply();
-  });
+  }));
 })();
 
 document.getElementById('topbar-date').textContent = todayLabel();
@@ -867,7 +931,7 @@ function setFeedState(state) {
     state === 'live' ? 'Live' : state === 'stale' ? 'Delayed' : state === 'offline' ? 'Offline' : 'Connecting';
   const shown = state === 'live' || state === 'stale';
   document.getElementById('feed-status-time').textContent =
-    !shown ? '' : pricesAsOf ? '· prices as of ' + fmtClock(pricesAsOf) : lastChecked ? '· checked ' + fmtClock(lastChecked) : '';
+    !shown ? '' : '· checked ' + fmtClock(lastChecked) + (pricesAsOf ? ' · oldest price ' + fmtClock(pricesAsOf) : ' · price time not reported');
   pill.title = !shown ? '' : pricesAsOf
     ? 'Every game on screen has a sportsbook price at least this recent.' + (priceAgeUnknown ? ' Some games report no price time.' : '')
     : 'The feed does not report when prices were last updated.';
@@ -881,7 +945,7 @@ function renderSkeletons() {
   document.getElementById('sharp-picks-grid').innerHTML = cards;
   document.getElementById('arb-grid').innerHTML         = cards;
   document.getElementById('odds-tbody').innerHTML =
-    '<tr><td colspan="8"><span class="skeleton sk-line"></span></td></tr>'.repeat(4);
+    '<tr><td colspan="10"><span class="skeleton sk-line"></span></td></tr>'.repeat(4);
 }
 function showConnecting() {
   backendOnline = false;
@@ -974,8 +1038,10 @@ async function fetchPicks(sport) {
     document.getElementById('kpi-picks').textContent = '—';
     document.getElementById('kpi-picks-sub').textContent = 'Picks are switched off';
     document.getElementById('badge-picks').style.display = 'none';
+    document.getElementById('dashboard-picks-section').style.display = 'none';
     return;
   }
+  document.getElementById('dashboard-picks-section').style.display = '';
   const endpoints = CONFIG.PICKS_ENDPOINTS;
   let toFetch = [];
   if (sport && sport !== 'all' && endpoints[sport]) {
@@ -1071,6 +1137,7 @@ async function fetchArb(sport) {
   if (allArbCache.length) { badge.textContent = allArbCache.length; badge.style.display = ''; }
   else { badge.style.display = 'none'; }
   const down = arbStatus === 'auth' || arbStatus === 'unavailable';
+  document.getElementById('nav-arb-status').textContent = arbStatus === 'auth' ? 'Sign in' : arbStatus === 'unavailable' ? 'Unavailable' : arbStatus === 'partial' ? 'Partial' : 'Live';
   document.getElementById('kpi-arb').textContent     = down ? '—' : String(allArbCache.length);
   document.getElementById('kpi-arb-sub').textContent =
     arbStatus === 'auth' ? 'Sign in required' : arbStatus === 'unavailable' ? 'Scan unavailable'
@@ -1153,7 +1220,10 @@ function renderNewsGrid() {
       </div>`;
     }
 
-    return `<a class="news-card${hasGame ? ' has-game' : ''} animate-in" href="${/^https?:\/\//i.test(a.url || '') ? esc(a.url) : '#'}" target="_blank" rel="noopener" style="animation-delay:${i * 30}ms">
+    const validUrl = /^https?:\/\//i.test(a.url || '');
+    const tag = validUrl ? 'a' : 'article';
+    const linkAttrs = validUrl ? ` href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title || 'News article')} (opens external site)"` : '';
+    return `<${tag} class="news-card${hasGame ? ' has-game' : ''} animate-in"${linkAttrs} style="animation-delay:${i * 30}ms">
       ${imgHtml}
       <div class="news-card-body">
         <div class="news-card-meta">
@@ -1165,7 +1235,7 @@ function renderNewsGrid() {
         ${a.description ? `<div class="news-desc">${esc(a.description)}</div>` : ''}
         ${oddsHtml}
       </div>
-    </a>`;
+    </${tag}>`;
   }).join('');
 }
 
@@ -1188,11 +1258,11 @@ function renderAll(games, sport) {
   document.getElementById('topbar-date').textContent = todayLabel();
   document.getElementById('kpi-games').textContent   = filtered.length;
   document.getElementById('kpi-games-d').textContent = todayLabel() + (sportMeta ? ' · ' + sportMeta.label : '');
-  document.getElementById('kpi-fresh').textContent   = fmtClock(pricesAsOf || lastChecked);
+  document.getElementById('kpi-fresh').textContent   = fmtClock(lastChecked);
   document.getElementById('kpi-fresh-delta').textContent =
     !filtered.length ? 'Last successful check'
-    : !pricesAsOf ? 'Last check · price times not reported'
-    : priceAgeUnknown ? 'Oldest game price · some times not reported' : 'Oldest game price on screen';
+    : !pricesAsOf ? 'Price times not reported'
+    : 'Oldest price ' + fmtClock(pricesAsOf) + (priceAgeUnknown ? ' · some times not reported' : '');
   document.getElementById('odds-meta').textContent =
     filtered.length + ' game' + (filtered.length !== 1 ? 's' : '') + ' with odds' +
     (started ? ' · ' + started + ' already started' : '') + ' · checked ' + fmtClock(lastChecked) +
@@ -1263,7 +1333,7 @@ function renderOddsTable(games) {
     table.classList.remove('has-draw');
     const failed = oddsFailedSports.some(k => currentSport === 'all' || k === currentSport);
     const notCarried = currentSport !== 'all' && oddsCoveredSports && !oddsCoveredSports.includes(currentSport);
-    tbody.innerHTML = '<tr><td colspan="8">' + (notCarried
+    tbody.innerHTML = '<tr><td colspan="10">' + (notCarried
       ? emptyState('circle-slash', 'Not in the odds feed', 'The odds feed does not carry this league, so no games can be shown for it.')
       : failed
       ? emptyState('cloud-off', 'Odds unavailable', 'The odds provider did not answer for ' + (currentSport === 'all' ? 'one or more sports' : 'this sport') + '. This is not the same as no games.')
@@ -1279,23 +1349,56 @@ function renderOddsTable(games) {
     const away   = bestQuote(quotes(g, 'h2h', g.away_team));
     const draw   = bestQuote(quotes(g, 'h2h', 'Draw'));
     const spread = linedQuote(quotes(g, 'spreads', g.home_team));
+    const awaySpread = linedQuote(quotes(g, 'spreads', g.away_team));
     const total  = linedQuote(quotes(g, 'totals', 'Over'));
+    const under  = linedQuote(quotes(g, 'totals', 'Under'));
     const started = hasStarted(g.commence_time);
     const when = started
       ? `<span class="status-chip">Started ${fmtGameTime(g.commence_time)}</span>`
       : `<span class="time-chip">${fmtGameTime(g.commence_time)}</span>`;
     return `<tr class="animate-in" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <td>${league ? `<span class="league-chip">${esc(league)}</span>` : ''}</td>
-      <td><div class="matchup">${esc(g.home_team)} vs ${esc(g.away_team)}</div></td>
+      <td><button type="button" class="matchup-btn" data-game-id="${esc(g.id)}" aria-haspopup="dialog"><span class="matchup">${esc(g.home_team)} vs ${esc(g.away_team)}</span><span class="cell-sub">View details</span></button></td>
       ${priceCell(home)}
       ${priceCell(away)}
       ${priceCell(draw, 'draw-col')}
       ${lineCell(spread, p => (p > 0 ? '+' : '') + p)}
+      ${lineCell(awaySpread, p => (p > 0 ? '+' : '') + p)}
       ${lineCell(total, p => 'O ' + p)}
+      ${lineCell(under, p => 'U ' + p)}
       <td>${when}</td>
     </tr>`;
   }).join('');
 }
+
+let renderedGames = [];
+const _renderOddsTable = renderOddsTable;
+renderOddsTable = function(games) { renderedGames = games || []; _renderOddsTable(games); };
+function detailRow(label, q, fmt) {
+  const val = !q ? 'Not available' : fmt ? fmt(q) : fmtAmerican(q.price) + (q.book ? ' · ' + q.book : '');
+  return '<dt>' + esc(label) + '</dt><dd>' + esc(val) + '</dd>';
+}
+document.getElementById('odds-tbody').addEventListener('click', e => {
+  const btn = e.target.closest('[data-game-id]');
+  if (!btn) return;
+  const g = renderedGames.find(x => x.id === btn.dataset.gameId);
+  if (!g) return;
+  const line = q => !q ? 'Not available' : q.point + (q.price != null ? ' (' + fmtAmerican(q.price) + ')' : '') + (q.book ? ' · ' + q.book : '');
+  document.getElementById('game-dialog-title').textContent = g.home_team + ' vs ' + g.away_team;
+  document.getElementById('game-dialog-content').innerHTML =
+    '<p>' + esc(leagueLabel(g)) + ' · Starts ' + esc(fmtGameTime(g.commence_time)) + '</p><dl class="detail-grid">' +
+    detailRow('Best home', bestQuote(quotes(g, 'h2h', g.home_team))) +
+    detailRow('Best away', bestQuote(quotes(g, 'h2h', g.away_team))) +
+    detailRow('Best draw', bestQuote(quotes(g, 'h2h', 'Draw'))) +
+    detailRow('Home spread', linedQuote(quotes(g, 'spreads', g.home_team)), line) +
+    detailRow('Away spread', linedQuote(quotes(g, 'spreads', g.away_team)), line) +
+    detailRow('Over', linedQuote(quotes(g, 'totals', 'Over')), line) +
+    detailRow('Under', linedQuote(quotes(g, 'totals', 'Under')), line) +
+    '</dl><p>Prices can change. Check the sportsbook before acting.</p>';
+  const dlg = document.getElementById('game-dialog');
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+});
+document.getElementById('game-dialog-close').addEventListener('click', () => document.getElementById('game-dialog').close());
 
 // ─── PICKS GRID ──────────────────────────────────────────────────────────────
 function renderPicksGrid(gridId, sport, metaId) {
@@ -1398,10 +1501,13 @@ function renderArbGrid(sport) {
 const VIEW_TITLES = {
   dashboard: "Today's Games", picks: 'Sharp Picks', props: 'MLB Props', arb: 'Arb Finder',
   lineshop: 'Line Shopping', news: 'News', parlay: 'Parlay Builder', tracker: 'Model Tracker', settings: 'Settings',
+  terms: 'Terms', privacy: 'Privacy', responsible: 'Responsible Gambling', about: 'About', contact: 'Contact',
+  pricing: 'Pricing', login: 'Sign In', notfound: 'Page Not Found',
 };
 function viewFromHash() {
   const v = (location.hash || '').replace(/^#\/?/, '');
-  return Object.prototype.hasOwnProperty.call(VIEW_TITLES, v) ? v : 'dashboard';
+  if (!v || v === 'page-body') return 'dashboard';
+  return Object.prototype.hasOwnProperty.call(VIEW_TITLES, v) ? v : 'notfound';
 }
 function switchView(view, moveFocus) {
   currentView = view;
@@ -1462,7 +1568,14 @@ document.getElementById('nav-close').addEventListener('click', () => closeNav(tr
 document.getElementById('nav-backdrop').addEventListener('click', () => closeNav(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(true); });
 // Tapping the link for the view already open does not fire hashchange
-document.querySelectorAll('.nav-item[data-view]').forEach(a => a.addEventListener('click', () => closeNav(false)));
+document.querySelectorAll('.nav-item[data-view], .tab-item[data-view]').forEach(a => a.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item[data-view], .tab-item[data-view]').forEach(b => {
+    const on = b.dataset.view === a.dataset.view;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  closeNav(false);
+}));
 
 document.getElementById('skip-link').addEventListener('click', e => {
   e.preventDefault();
