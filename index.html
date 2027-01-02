@@ -597,8 +597,13 @@
 
 <script>
 const CONFIG = {
-  RAILWAY_URL:       'https://betintel-production-a550.up.railway.app',
-  HEALTH_PATH:       '/health',
+  // Data comes from this site's own /api functions. The old Railway address
+  // (betintel-production-a550.up.railway.app) returns 404 and is no longer used.
+  API_BASE:          '',
+  HEALTH_PATH:       '/api/health',
+  // Picks stay off until the server side pricing defects are fixed. Set to
+  // true to show them again.
+  PICKS_ENABLED:     false,
   ODDS_PATH:         '/api/odds',
   ARB_PATH:          '/api/arb',
   NEWS_PATH:         '/api/news',
@@ -650,7 +655,8 @@ let pricesAsOf     = null;   // price time of the least recently updated game on
 let priceAgeUnknown = false; // true when a game on screen reports no price time
 let feedFlagStale  = false;  // the feed itself says it served cached data
 let oddsFailedSports = [];   // sports the feed reported as failed upstream
-let picksStatus    = 'ok';   // ok | partial | unavailable
+let oddsCoveredSports = null; // sports the feed says it carries, when it says so
+let picksStatus    = 'ok';   // ok | partial | unavailable | off
 let arbStatus      = 'ok';   // ok | partial | auth | unavailable
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────
@@ -905,7 +911,7 @@ function renderOfflineEmpty() {
 // ─── HEALTH POLL ────────────────────────────────────────────────────────────
 async function pollHealth() {
   try {
-    const res = await fetch(CONFIG.RAILWAY_URL + CONFIG.HEALTH_PATH, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(CONFIG.API_BASE + CONFIG.HEALTH_PATH, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     if (feedState === 'offline') showConnecting();
     backendOnline = true;
@@ -918,7 +924,7 @@ async function pollHealth() {
 async function fetchOdds(sport) {
   // Always load every sport so the filter and the per-sport counts stay
   // correct when the selection changes between polls.
-  const url = CONFIG.RAILWAY_URL + CONFIG.ODDS_PATH;
+  const url = CONFIG.API_BASE + CONFIG.ODDS_PATH;
   const req = ++oddsReq;
   try {
     const res  = await fetch(url, { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) });
@@ -930,6 +936,7 @@ async function fetchOdds(sport) {
     // The feed can answer 200 while one or more sports failed upstream.
     const per = data && Array.isArray(data.perSport) ? data.perSport : [];
     oddsFailedSports = per.filter(p => p && p.dataSource === 'error').map(p => p.sport);
+    oddsCoveredSports = per.length ? per.map(p => p && p.sport) : null;
     if (per.length && oddsFailedSports.length === per.length) throw new Error('every sport failed upstream');
     allGamesCache = games;
     feedFlagStale = !!(data && data.stale === true) || per.some(p => p && p.stale === true);
@@ -948,6 +955,16 @@ async function fetchOdds(sport) {
 // picksStatus separates "the model returned nothing" from "the request failed".
 async function fetchPicks(sport) {
   const req = ++picksReq;
+  if (!CONFIG.PICKS_ENABLED) {
+    allPicksCache = [];
+    picksStatus = 'off';
+    renderPicksGrid('picks-grid', sport, 'picks-meta');
+    renderPicksGrid('sharp-picks-grid', sport, 'sharp-meta');
+    document.getElementById('kpi-picks').textContent = '—';
+    document.getElementById('kpi-picks-sub').textContent = 'Picks are switched off';
+    document.getElementById('badge-picks').style.display = 'none';
+    return;
+  }
   const endpoints = CONFIG.PICKS_ENDPOINTS;
   let toFetch = [];
   if (sport && sport !== 'all' && endpoints[sport]) {
@@ -967,7 +984,7 @@ async function fetchPicks(sport) {
   }
   const results = await Promise.allSettled(
     toFetch.map(({ sport: s, path }) =>
-      fetch(CONFIG.RAILWAY_URL + path + '?log=false', { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) })
+      fetch(CONFIG.API_BASE + path + '?log=false', { signal: AbortSignal.timeout(CONFIG.FETCH_TIMEOUT_MS) })
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(data => {
           const raw = Array.isArray(data) ? data : (data && Array.isArray(data.picks) ? data.picks : null);
@@ -1059,7 +1076,7 @@ async function fetchNews(sport, team) {
 
   const params = new URLSearchParams({ sport: s, limit: '20' });
   if (t) params.set('team', t);
-  const url = CONFIG.RAILWAY_URL + CONFIG.NEWS_PATH + '?' + params.toString();
+  const url = CONFIG.API_BASE + CONFIG.NEWS_PATH + '?' + params.toString();
   const req = ++newsReq;
 
   try {
@@ -1177,6 +1194,8 @@ function updateHeroSub(games, sport) {
   document.getElementById('hero-sub').textContent =
     relevant.length
       ? relevant.length + ' game' + (relevant.length !== 1 ? 's' : '') + ' with odds today' + (sportMeta ? ' · ' + sportMeta.label : ' across all sports') + '.'
+      : sportMeta && oddsCoveredSports && !oddsCoveredSports.includes(sport)
+        ? sportMeta.label + ' is not carried by the odds feed.'
       : oddsFailedSports.some(k => !sportMeta || k === sport)
         ? 'Odds are unavailable right now' + (sportMeta ? ' for ' + sportMeta.label : ' for some sports') + '.'
         : 'No games with odds in today\u2019s feed' + (sportMeta ? ' for ' + sportMeta.label : '') + '.';
@@ -1231,7 +1250,10 @@ function renderOddsTable(games) {
   if (!games || !games.length) {
     table.classList.remove('has-draw');
     const failed = oddsFailedSports.some(k => currentSport === 'all' || k === currentSport);
-    tbody.innerHTML = '<tr><td colspan="8">' + (failed
+    const notCarried = currentSport !== 'all' && oddsCoveredSports && !oddsCoveredSports.includes(currentSport);
+    tbody.innerHTML = '<tr><td colspan="8">' + (notCarried
+      ? emptyState('circle-slash', 'Not in the odds feed', 'The odds feed does not carry this league, so no games can be shown for it.')
+      : failed
       ? emptyState('cloud-off', 'Odds unavailable', 'The odds provider did not answer for ' + (currentSport === 'all' ? 'one or more sports' : 'this sport') + '. This is not the same as no games.')
       : emptyState('calendar-x', 'No games with odds', 'Today\u2019s feed has no games with odds for this filter. Try a different sport.')) + '</td></tr>';
     refreshIcons();
@@ -1271,14 +1293,16 @@ function renderPicksGrid(gridId, sport, metaId) {
   const hasModel = !sport || sport === 'all' || !!CONFIG.PICKS_ENDPOINTS[sport];
   const partial  = picksStatus === 'partial' ? ' · some models did not respond' : '';
   if (!picks.length) {
-    const msg = !hasModel
+    const msg = picksStatus === 'off'
+      ? emptyState('pause-circle', 'Picks are switched off', 'Model picks are not being published while the model is checked. Games and odds are unaffected.')
+      : !hasModel
       ? emptyState('circle-slash', 'No model for ' + ((SPORT_META[sport] || {}).label || sport), 'The BetIntel model currently covers NBA, WNBA, and MLB.')
       : picksStatus === 'unavailable'
         ? emptyState('cloud-off', 'Picks unavailable', 'The picks service did not respond, so no picks can be shown. This is not the same as a day with no picks.')
         : emptyState('search', 'No picks today', 'The model returned no high or medium confidence picks for this filter.');
     grid.innerHTML = msg;
     refreshIcons();
-    if (meta) meta.textContent = !backendOnline ? 'Offline' : !hasModel ? 'No model for this sport' : picksStatus === 'unavailable' ? 'Unavailable' : '0 picks for today' + partial;
+    if (meta) meta.textContent = !backendOnline ? 'Offline' : picksStatus === 'off' ? 'Switched off' : !hasModel ? 'No model for this sport' : picksStatus === 'unavailable' ? 'Unavailable' : '0 picks for today' + partial;
     return;
   }
   if (meta) meta.textContent = picks.length + ' pick' + (picks.length !== 1 ? 's' : '') + ' · checked ' + fmtClock() + partial;
