@@ -28,7 +28,7 @@
     modal.innerHTML = `
       <div style="background:#111827;border:1px solid #374151;border-radius:12px;padding:32px;max-width:420px;width:90%;text-align:center;">
         <div style="font-size:2rem;margin-bottom:12px;">🔒</div>
-        <h2 style="color:#f9fafb;font-size:1.25rem;font-weight:700;margin-bottom:8px;">Unlock All Props</h2>
+        <h2 style="color:#f9fafb;font-size:1.25rem;font-weight:700;margin-bottom:8px;">More Props Not Shown</h2>
         <p style="color:#d1d5db;font-size:0.9rem;margin-bottom:20px;">Only the free preview is shown right now. Paid pricing and checkout are not published yet.</p>
         <div style="display:flex;gap:12px;justify-content:center;">
           <button onclick="document.getElementById('bi-upgrade-modal').style.display='none'" style="background:#374151;color:#d1d5db;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.875rem;">Maybe Later</button>
@@ -69,9 +69,9 @@
 
   function renderLockedCard() {
     return `
-      <div class="bi-prop-card bi-locked" style="background:#1f2937;border-left:4px solid #374151;border-radius:8px;padding:16px;margin-bottom:12px;opacity:0.5;cursor:pointer;position:relative;" onclick="window.BetIntel.showUpgrade()">
+      <div class="bi-prop-card bi-locked" style="background:#1f2937;border-left:4px solid #374151;border-radius:8px;padding:16px;margin-bottom:12px;opacity:0.5;position:relative;">
         <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(17,24,39,0.6);border-radius:8px;">
-          <span style="color:#d1d5db;font-size:0.85rem;">🔒 Upgrade to unlock</span>
+          <span style="color:#d1d5db;font-size:0.85rem;">More props not shown</span>
         </div>
         <div style="filter:blur(4px);pointer-events:none;">
           <div style="height:14px;background:#374151;border-radius:4px;width:60%;margin-bottom:8px;"></div>
@@ -85,7 +85,7 @@
     const meta = document.getElementById('props-meta');
     if (meta) meta.textContent = text;
     const nav = document.getElementById('nav-props-status');
-    if (nav) nav.textContent = /unavailable/i.test(text) ? 'Unavailable' : /no props/i.test(text) ? 'None today' : 'Live';
+    if (nav) nav.textContent = /unavailable/i.test(text) ? 'Unavailable' : /no props/i.test(text) ? 'None today' : /checking|loading/i.test(text) ? 'Check' : 'Live';
   }
 
   async function loadProps(container, sport, market) {
@@ -109,9 +109,7 @@
       if (data.locked) {
         const hiddenCount = Math.max(0, (Number(data.total) || 0) - (Number(data.visible) || 0));
         for (let i = 0; i < Math.min(hiddenCount, 3); i++) html += renderLockedCard();
-        html += `<div style="text-align:center;margin-top:8px;">
-          <button onclick="window.BetIntel.showUpgrade()" style="background:#22c55e;color:#000;border:none;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.875rem;">Unlock ${hiddenCount} More Props</button>
-        </div>`;
+        html += `<div style="text-align:center;margin-top:8px;color:#d1d5db;font-size:0.85rem;">${hiddenCount} more props not shown.</div>`;
       }
 
       const refreshed = data.meta?.refreshedAt ? new Date(data.meta.refreshedAt).toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit',timeZoneName:'short'}) : 'time unknown';
